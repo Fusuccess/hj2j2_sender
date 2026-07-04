@@ -31,9 +31,9 @@
             <span class="section-icon">📡</span>
             <span>报文与发送</span>
           </div>
-          <PeriodSelector :model="form" :monitor="monitor" />
-          <SendControls
+          <MessageSendPanel
             :model="form"
+            :monitor="monitor"
             :sending="sending"
             :can-send="selectedCodes.length > 0"
             @preview="handlePreview"
@@ -70,8 +70,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import ConnectionForm from './ConnectionForm.vue'
-import PeriodSelector from './PeriodSelector.vue'
-import SendControls from './SendControls.vue'
+import MessageSendPanel from './MessageSendPanel.vue'
 import FactorSelector from './FactorSelector.vue'
 import LogPanel from './LogPanel.vue'
 import factorData from '../data/factors.json'
@@ -268,9 +267,9 @@ onUnmounted(() => {
 .panel-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 16px;
-  padding: 16px 20px 20px;
+  grid-template-columns: 400px 1fr;
+  gap: 20px;
+  padding: 20px 24px 24px;
   overflow: hidden;
   min-height: 0;
 }
@@ -278,7 +277,7 @@ onUnmounted(() => {
 .panel-section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   min-height: 0;
   overflow: hidden;
 }
@@ -296,7 +295,7 @@ onUnmounted(() => {
   border-radius: 12px;
   border: 1px solid #e8ecf1;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-  padding: 16px 18px;
+  padding: 20px 22px;
 }
 
 .section-head {
