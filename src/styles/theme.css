@@ -32,6 +32,19 @@
   --field-hint: #94a3b8;
   --code-bg: #f1f5f9;
 
+  --tooltip-bg: #ffffff;
+  --tooltip-border: #e2e8f0;
+  --tooltip-text: #334155;
+  --tooltip-text-secondary: #475569;
+  --tooltip-text-muted: #64748b;
+  --tooltip-item-bg: #f8fafc;
+  --tooltip-item-border: #eef2f6;
+  --tooltip-item-active-bg: #f0f9ff;
+  --tooltip-item-active-border: #bae6fd;
+  --tooltip-item-active-text: #0284c7;
+  --tooltip-code-bg: #f1f5f9;
+  --tooltip-divider: #e2e8f0;
+
   --log-bg: #0f172a;
   --log-border: #1e293b;
   --log-text: #d4d4d4;
@@ -74,6 +87,19 @@ html.dark {
   --field-hint: #64748b;
   --code-bg: #0f172a;
 
+  --tooltip-bg: #1e293b;
+  --tooltip-border: #475569;
+  --tooltip-text: #f1f5f9;
+  --tooltip-text-secondary: #cbd5e1;
+  --tooltip-text-muted: #94a3b8;
+  --tooltip-item-bg: #172033;
+  --tooltip-item-border: #334155;
+  --tooltip-item-active-bg: rgba(14, 165, 233, 0.15);
+  --tooltip-item-active-border: rgba(56, 189, 248, 0.45);
+  --tooltip-item-active-text: #38bdf8;
+  --tooltip-code-bg: #0f172a;
+  --tooltip-divider: #475569;
+
   --log-bg: #020617;
   --log-border: #1e293b;
   --log-text: #e2e8f0;
@@ -115,4 +141,124 @@ html.dark .el-table {
   --el-table-border-color: var(--app-border);
   --el-table-text-color: var(--app-text-secondary);
   --el-table-header-text-color: var(--app-text);
+}
+
+/* DataTime 说明 tooltip（teleport 到 body，需全局 + 主题变量） */
+.datatime-tooltip-popper.el-popper.is-light {
+  background: var(--tooltip-bg) !important;
+  border: 1px solid var(--tooltip-border) !important;
+  box-shadow: var(--app-shadow);
+}
+
+.datatime-tooltip-popper.el-popper.is-light > .el-popper__arrow::before {
+  background: var(--tooltip-bg) !important;
+  border: 1px solid var(--tooltip-border) !important;
+}
+
+.datatime-tooltip-popper .datatime-tip {
+  max-width: 320px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--tooltip-text);
+}
+
+.datatime-tooltip-popper .datatime-tip strong {
+  color: var(--tooltip-text);
+}
+
+.datatime-tooltip-popper .datatime-tip .tip-note {
+  color: var(--tooltip-text-muted);
+  font-size: 11px;
+}
+
+.datatime-tooltip-popper .period-rule-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.datatime-tooltip-popper .period-rule-list li {
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  border-radius: 6px;
+  background: var(--tooltip-item-bg);
+  border: 1px solid var(--tooltip-item-border);
+}
+
+.datatime-tooltip-popper .period-rule-list li.active {
+  background: var(--tooltip-item-active-bg);
+  border-color: var(--tooltip-item-active-border);
+}
+
+.datatime-tooltip-popper .period-rule-list .rule-name {
+  display: block;
+  font-weight: 600;
+  color: var(--tooltip-text);
+  font-size: 11px;
+}
+
+.datatime-tooltip-popper .period-rule-list li.active .rule-name {
+  color: var(--tooltip-item-active-text);
+}
+
+.datatime-tooltip-popper .period-rule-list .rule-desc {
+  display: block;
+  font-size: 11px;
+  color: var(--tooltip-text-muted);
+}
+
+.datatime-tooltip-popper .period-rule-list .rule-example {
+  display: block;
+  font-size: 10px;
+  color: var(--tooltip-text-muted);
+  font-family: 'Menlo', 'Consolas', monospace;
+  margin-top: 2px;
+}
+
+.datatime-tooltip-popper .batch-rule-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 11px;
+  color: var(--tooltip-text-secondary);
+  line-height: 1.7;
+}
+
+.datatime-tooltip-popper .tip-example {
+  margin-top: 8px !important;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--tooltip-item-bg);
+  border: 1px solid var(--tooltip-item-border);
+  font-size: 11px;
+  color: var(--tooltip-text-secondary);
+  font-family: 'Menlo', 'Consolas', monospace;
+  line-height: 1.5;
+}
+
+.datatime-tooltip-popper .datatime-tip p {
+  margin: 0 0 6px;
+}
+
+.datatime-tooltip-popper .datatime-tip p:last-child {
+  margin-bottom: 0;
+}
+
+.datatime-tooltip-popper .datatime-tip code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--tooltip-code-bg);
+  color: var(--tooltip-text-secondary);
+  font-family: 'Menlo', 'Consolas', monospace;
+  font-size: 11px;
+}
+
+.datatime-tooltip-popper .datatime-tip .tip-divider {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--tooltip-divider);
+}
+
+.datatime-tooltip-popper .datatime-tip .tip-batch {
+  color: var(--tooltip-text-muted);
+  font-size: 11px;
 }
