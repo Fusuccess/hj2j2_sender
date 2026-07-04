@@ -1,0 +1,196 @@
+const net = require('net')
+const { buildCpContent } = require('./cpBuilder')
+
+const PERIOD_MAP = {
+  minute: { cn: '2011' },
+  hour: { cn: '2061' },
+  day: { cn: '2031' }
+}
+
+const ST_MAP = {
+  water: '32',
+  gas: '31'
+}
+
+function buildFramePayload(config) {
+  const period = config.period || 'hour'
+  const monitor = config.monitor || 'water'
+  const preset = PERIOD_MAP[period]
+  if (!preset) {
+    throw new Error(`不支持的报文周期: ${period}`)
+  }
+
+  const index = config.index || 0
+  const qn = config.qn || buildQn(index)
+  const dataTime = offsetDataTime(
+    config.dataTime || buildDataTime(period),
+    period,
+    index
+  )
+  const st = config.st || ST_MAP[monitor] || '32'
+  const cn = config.cn || preset.cn
+  const pw = config.pw || '123456'
+  const mn = config.mn || '2020010204'
+  const flag = config.flag || '4'
+
+  const cpContent = buildCpContent({
+    period,
+    dataTime,
+    factors: config.factors || [],
+    customValues: config.customValues || {}
+  })
+
+  const body = `QN=${qn};ST=${st};CN=${cn};PW=${pw};MN=${mn};Flag=${flag};CP=&&${cpContent}&&`
+  const frame = buildFrame(body)
+
+  return { frame, body, cp: cpContent, qn, dataTime, st, cn }
+}
+
+function buildFrame(body) {
+  const bytes = Buffer.from(body, 'ascii')
+  const len = String(bytes.length).padStart(4, '0')
+  return `##${len}${body}${crc16Hex(bytes)}\r\n`
+}
+
+function crc16Hex(buffer) {
+  let crc = 0xffff
+  for (const byte of buffer) {
+    crc ^= byte & 0xff
+    for (let i = 0; i < 8; i++) {
+      if ((crc & 1) !== 0) {
+        crc = (crc >>> 1) ^ 0xa001
+      } else {
+        crc >>>= 1
+      }
+    }
+  }
+  const hi = (crc >>> 8) & 0xff
+  const lo = crc & 0xff
+  return `${toHex(hi)}${toHex(lo)}`
+}
+
+function toHex(value) {
+  return value.toString(16).toUpperCase().padStart(2, '0')
+}
+
+function buildQn(index) {
+  const now = new Date()
+  const base = formatDate(now, 'yyyyMMddHHmmssSSS')
+  return String(Number(base) + index)
+}
+
+function buildDataTime(period) {
+  const now = new Date()
+  if (period === 'day') {
+    now.setHours(0, 0, 0, 0)
+  } else if (period === 'hour') {
+    now.setMinutes(0, 0, 0)
+  } else {
+    now.setSeconds(0, 0)
+  }
+  return formatDate(now, 'yyyyMMddHHmmss')
+}
+
+function offsetDataTime(dataTime, period, index) {
+  if (index === 0) return dataTime
+  const date = parseDateTime(dataTime)
+  if (period === 'day') {
+    date.setDate(date.getDate() + index)
+  } else if (period === 'hour') {
+    date.setHours(date.getHours() + index)
+  } else {
+    date.setMinutes(date.getMinutes() + index)
+  }
+  return formatDate(date, 'yyyyMMddHHmmss')
+}
+
+function parseDateTime(value) {
+  const text = String(value)
+  if (!/^\d{14}$/.test(text)) {
+    throw new Error(`data-time 格式必须是 yyyyMMddHHmmss，当前值: ${value}`)
+  }
+  const year = Number(text.slice(0, 4))
+  const month = Number(text.slice(4, 6)) - 1
+  const day = Number(text.slice(6, 8))
+  const hour = Number(text.slice(8, 10))
+  const minute = Number(text.slice(10, 12))
+  const second = Number(text.slice(12, 14))
+  return new Date(year, month, day, hour, minute, second)
+}
+
+function formatDate(date, pattern) {
+  const parts = {
+    yyyy: String(date.getFullYear()),
+    MM: String(date.getMonth() + 1).padStart(2, '0'),
+    dd: String(date.getDate()).padStart(2, '0'),
+    HH: String(date.getHours()).padStart(2, '0'),
+    mm: String(date.getMinutes()).padStart(2, '0'),
+    ss: String(date.getSeconds()).padStart(2, '0'),
+    SSS: String(date.getMilliseconds()).padStart(3, '0')
+  }
+  return pattern.replace(/yyyy|MM|dd|HH|mm|ss|SSS/g, token => parts[token])
+}
+
+function sendSingleFrame(frame, options) {
+  return new Promise((resolve, reject) => {
+    const socket = new net.Socket()
+    let ackBuffer = ''
+    let settled = false
+    const timeoutMs = options.timeoutMs || 5000
+
+    socket.setTimeout(timeoutMs)
+    socket.connect(options.port, options.host, () => {
+      socket.write(frame, 'ascii')
+    })
+
+    socket.on('data', chunk => {
+      ackBuffer += chunk.toString('ascii')
+      if (ackBuffer.includes('\n') || ackBuffer.includes('&&')) {
+        settled = true
+        socket.end()
+        resolve({ success: true, ack: ackBuffer.trim() })
+      }
+    })
+
+    socket.on('timeout', () => {
+      if (!settled) {
+        settled = true
+        socket.destroy()
+        resolve({
+          success: ackBuffer.length > 0,
+          ack: ackBuffer.trim() || null,
+          error: ackBuffer.length > 0 ? null : '等待 ACK 超时'
+        })
+      }
+    })
+
+    socket.on('error', error => {
+      if (!settled) {
+        settled = true
+        reject(error)
+      }
+    })
+
+    socket.on('close', () => {
+      if (!settled) {
+        settled = true
+        resolve({
+          success: ackBuffer.length > 0,
+          ack: ackBuffer.trim() || null,
+          error: ackBuffer.length > 0 ? null : '连接关闭，未收到 ACK'
+        })
+      }
+    })
+  })
+}
+
+module.exports = {
+  buildFramePayload,
+  buildFrame,
+  buildBody: buildFramePayload,
+  crc16Hex,
+  sendSingleFrame,
+  buildQn,
+  buildDataTime,
+  formatDate
+}
