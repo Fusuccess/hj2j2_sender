@@ -46,7 +46,7 @@
     <el-dialog
       v-model="aboutVisible"
       :title="about.appName"
-      width="400px"
+      width="440px"
       align-center
       class="about-dialog"
     >
@@ -319,9 +319,11 @@ function openSite() {
 
 .about-list dd {
   margin: 0 0 14px;
-  font-size: 14px;
+  font-size: 13px;
   color: #334155;
-  word-break: break-all;
+  word-break: break-word;
+  white-space: pre-line;
+  line-height: 1.6;
 }
 
 .about-list dd:last-child {
