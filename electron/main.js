@@ -1,6 +1,6 @@
 const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
-const { buildFramePayload, sendSingleFrame } = require('../src/core/hj212')
+const { buildFramePayload, sendSingleFrame, testConnection } = require('../src/core/hj212')
 
 const isDev = !app.isPackaged
 let mainWindow = null
@@ -122,6 +122,22 @@ ipcMain.handle('hj212:sendBatch', async (_event, config) => {
 
 ipcMain.handle('hj212:cancelSend', () => {
   batchCancelled = true
+})
+
+ipcMain.handle('hj212:testConnection', async (_event, config) => {
+  const target = `${config.host}:${config.port}`
+  emitLog({
+    type: 'test',
+    time: new Date().toISOString(),
+    message: `正在测试连接 ${target}...`
+  })
+  const result = await testConnection(config)
+  emitLog({
+    type: result.success ? 'test' : 'error',
+    time: new Date().toISOString(),
+    message: result.success ? result.message : result.error
+  })
+  return result
 })
 
 function sleep(ms) {

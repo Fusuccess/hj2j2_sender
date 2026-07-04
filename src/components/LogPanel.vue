@@ -42,12 +42,12 @@ function formatTime(iso) {
 }
 
 function typeLabel(type) {
-  const map = { send: '发送', ack: 'ACK', error: '错误', info: '信息', preview: '预览' }
+  const map = { send: '发送', ack: 'ACK', error: '错误', info: '信息', preview: '预览', test: '连接测试' }
   return map[type] || type
 }
 
 function tagType(type) {
-  const map = { send: 'info', ack: 'success', error: 'danger', info: 'warning', preview: '' }
+  const map = { send: 'info', ack: 'success', error: 'danger', info: 'warning', preview: '', test: 'success' }
   return map[type] || 'info'
 }
 
@@ -93,6 +93,7 @@ watch(() => props.logs.length, async () => {
 .log-item.ack { border-left-color: #67c23a; }
 .log-item.error { border-left-color: #f56c6c; }
 .log-item.preview { border-left-color: #e6a23c; }
+.log-item.test { border-left-color: #67c23a; }
 .meta {
   display: flex;
   align-items: center;

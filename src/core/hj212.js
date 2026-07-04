@@ -1,10 +1,17 @@
 const net = require('net')
 const { buildCpContent } = require('./cpBuilder')
 
-const PERIOD_MAP = {
-  minute: { cn: '2011' },
-  hour: { cn: '2061' },
-  day: { cn: '2031' }
+const CN_MAP = {
+  water: {
+    minute: '2011',
+    hour: '2061',
+    day: '2031'
+  },
+  gas: {
+    minute: '2051',
+    hour: '2061',
+    day: '2031'
+  }
 }
 
 const ST_MAP = {
@@ -12,13 +19,18 @@ const ST_MAP = {
   gas: '31'
 }
 
+function resolveCn(monitor, period) {
+  const group = CN_MAP[monitor === 'gas' ? 'gas' : 'water']
+  const cn = group?.[period]
+  if (!cn) {
+    throw new Error(`不支持的报文周期: monitor=${monitor}, period=${period}`)
+  }
+  return cn
+}
+
 function buildFramePayload(config) {
   const period = config.period || 'hour'
   const monitor = config.monitor || 'water'
-  const preset = PERIOD_MAP[period]
-  if (!preset) {
-    throw new Error(`不支持的报文周期: ${period}`)
-  }
 
   const index = config.index || 0
   const qn = config.qn || buildQn(index)
@@ -28,7 +40,7 @@ function buildFramePayload(config) {
     index
   )
   const st = config.st || ST_MAP[monitor] || '32'
-  const cn = config.cn || preset.cn
+  const cn = config.cn || resolveCn(monitor, period)
   const pw = config.pw || '123456'
   const mn = config.mn || '2020010204'
   const flag = config.flag || '4'
@@ -131,6 +143,48 @@ function formatDate(date, pattern) {
   return pattern.replace(/yyyy|MM|dd|HH|mm|ss|SSS/g, token => parts[token])
 }
 
+function testConnection(options) {
+  return new Promise(resolve => {
+    const socket = new net.Socket()
+    let settled = false
+    const timeoutMs = options.timeoutMs || 5000
+    const start = Date.now()
+    const target = `${options.host}:${options.port}`
+
+    socket.setTimeout(timeoutMs)
+    socket.connect(options.port, options.host, () => {
+      if (!settled) {
+        settled = true
+        const latencyMs = Date.now() - start
+        socket.end()
+        resolve({
+          success: true,
+          latencyMs,
+          message: `TCP 连接成功 ${target}，耗时 ${latencyMs}ms`
+        })
+      }
+    })
+
+    socket.on('timeout', () => {
+      if (!settled) {
+        settled = true
+        socket.destroy()
+        resolve({
+          success: false,
+          error: `连接超时（${timeoutMs}ms）：${target}`
+        })
+      }
+    })
+
+    socket.on('error', error => {
+      if (!settled) {
+        settled = true
+        resolve({ success: false, error: error.message })
+      }
+    })
+  })
+}
+
 function sendSingleFrame(frame, options) {
   return new Promise((resolve, reject) => {
     const socket = new net.Socket()
@@ -190,7 +244,9 @@ module.exports = {
   buildBody: buildFramePayload,
   crc16Hex,
   sendSingleFrame,
+  testConnection,
   buildQn,
   buildDataTime,
-  formatDate
+  formatDate,
+  resolveCn
 }

@@ -3,10 +3,15 @@
     <el-container class="layout">
       <el-aside width="320px" class="aside">
         <h2 class="title">HJ212 模拟发送</h2>
-        <ConnectionForm :model="form" />
+        <ConnectionForm
+          :model="form"
+          :testing="testing"
+          :test-status="testStatus"
+          @test="handleTestConnection"
+        />
         <el-divider />
         <MonitorTypeSelect :model="form" @change="onMonitorChange" />
-        <PeriodSelector :model="form" />
+        <PeriodSelector :model="form" :monitor="form.monitor" />
         <el-divider />
         <SendControls
           :model="form"
@@ -67,6 +72,8 @@ const selectedCodes = ref([...factorData.defaultWater])
 const customValues = reactive({})
 const logs = ref([])
 const sending = ref(false)
+const testing = ref(false)
+const testStatus = ref('')
 let removeLogListener = null
 
 const currentFactors = computed(() =>
@@ -147,6 +154,29 @@ async function handleSend() {
     ElMessage.error(error.message || '发送失败')
   } finally {
     sending.value = false
+  }
+}
+
+async function handleTestConnection() {
+  testing.value = true
+  testStatus.value = ''
+  try {
+    const result = await window.hj212.testConnection({
+      host: form.host,
+      port: form.port,
+      timeoutMs: form.timeoutMs
+    })
+    testStatus.value = result.success ? 'success' : 'fail'
+    if (result.success) {
+      ElMessage.success(result.message)
+    } else {
+      ElMessage.error(result.error || '连接失败')
+    }
+  } catch (error) {
+    testStatus.value = 'fail'
+    ElMessage.error(error.message || '连接测试失败')
+  } finally {
+    testing.value = false
   }
 }
 
