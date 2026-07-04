@@ -72,23 +72,24 @@ watch(() => props.logs.length, async () => {
   align-items: center;
   padding: 8px 0;
   font-weight: 600;
+  color: var(--app-text);
 }
 .logs {
   flex: 1;
   overflow-y: auto;
-  background: #0f172a;
+  background: var(--log-bg);
   border-radius: 8px;
   padding: 10px 12px;
-  border: 1px solid #1e293b;
+  border: 1px solid var(--log-border);
 }
 .empty {
-  color: #888;
+  color: var(--log-meta);
   text-align: center;
   padding: 24px;
 }
 .log-item {
   margin-bottom: 12px;
-  border-left: 3px solid #409eff;
+  border-left: 3px solid var(--accent);
   padding-left: 8px;
 }
 .log-item.ack { border-left-color: #67c23a; }
@@ -101,17 +102,17 @@ watch(() => props.logs.length, async () => {
   gap: 8px;
   margin-bottom: 4px;
 }
-.time { color: #aaa; font-size: 12px; }
-.index { color: #aaa; font-size: 12px; }
+.time { color: var(--log-meta); font-size: 12px; }
+.index { color: var(--log-meta); font-size: 12px; }
 .content {
   margin: 0;
   white-space: pre-wrap;
   word-break: break-all;
   font-family: 'Menlo', 'Consolas', monospace;
   font-size: 12px;
-  color: #d4d4d4;
+  color: var(--log-text);
   background: transparent;
 }
-.content.ack { color: #95d475; }
-.error-text { color: #f89898; }
+.content.ack { color: var(--log-ack); }
+.error-text { color: var(--log-error); }
 </style>

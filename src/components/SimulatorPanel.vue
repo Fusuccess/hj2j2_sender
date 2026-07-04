@@ -240,22 +240,23 @@ onUnmounted(() => {
   align-items: flex-start;
   justify-content: space-between;
   padding: 24px 28px 20px;
-  background: #fff;
-  border-bottom: 1px solid #e8ecf1;
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
   flex-shrink: 0;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .page-title {
   margin: 0 0 6px;
   font-size: 22px;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--app-text);
 }
 
 .page-desc {
   margin: 0;
   font-size: 13px;
-  color: #64748b;
+  color: var(--app-text-muted);
 }
 
 .header-tags {
@@ -291,11 +292,12 @@ onUnmounted(() => {
 }
 
 .section-card {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 12px;
-  border: 1px solid #e8ecf1;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  border: 1px solid var(--app-border);
+  box-shadow: var(--app-shadow);
   padding: 20px 22px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .section-head {
@@ -305,7 +307,7 @@ onUnmounted(() => {
   margin-bottom: 14px;
   font-size: 14px;
   font-weight: 600;
-  color: #334155;
+  color: var(--app-text-secondary);
 }
 
 .section-icon {
@@ -316,7 +318,7 @@ onUnmounted(() => {
   margin-left: auto;
   font-size: 12px;
   font-weight: 400;
-  color: #94a3b8;
+  color: var(--app-text-muted);
 }
 
 .factor-card {

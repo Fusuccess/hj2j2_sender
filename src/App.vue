@@ -16,26 +16,18 @@ import SimulatorPanel from './components/SimulatorPanel.vue'
 const activeTab = ref('water')
 </script>
 
-<style>
-html, body, #app {
-  margin: 0;
-  height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background: #f1f5f9;
-}
-</style>
-
 <style scoped>
 .app-root {
   display: flex;
   height: 100vh;
   overflow: hidden;
+  background: var(--app-bg);
 }
 
 .main-area {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  background: #f1f5f9;
+  background: var(--app-bg);
 }
 </style>

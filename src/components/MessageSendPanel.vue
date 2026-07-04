@@ -318,7 +318,7 @@ const batchCountHint = computed(() => {
 .block-label {
   font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--app-text-muted);
   margin-bottom: 10px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -326,7 +326,7 @@ const batchCountHint = computed(() => {
 
 .block.divider {
   padding-top: 20px;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid var(--app-border);
 }
 
 .period-cards {
@@ -341,43 +341,43 @@ const batchCountHint = computed(() => {
   justify-content: space-between;
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--app-border-strong);
   border-radius: 10px;
-  background: #f8fafc;
+  background: var(--period-card-bg);
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: left;
 }
 
 .period-card:hover {
-  border-color: #94a3b8;
-  background: #fff;
+  border-color: var(--card-hover-border);
+  background: var(--app-surface);
 }
 
 .period-card.active {
-  border-color: #0ea5e9;
-  background: #f0f9ff;
-  box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.2);
+  border-color: var(--accent);
+  background: var(--period-card-active-bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .period-name {
   font-size: 14px;
   font-weight: 500;
-  color: #334155;
+  color: var(--app-text-secondary);
 }
 
 .period-card.active .period-name {
-  color: #0284c7;
+  color: var(--accent-hover);
 }
 
 .period-cn {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--app-text-muted);
   font-family: 'Menlo', 'Consolas', monospace;
 }
 
 .period-card.active .period-cn {
-  color: #0ea5e9;
+  color: var(--accent);
 }
 
 .field-list {
@@ -394,7 +394,7 @@ const batchCountHint = computed(() => {
 
 .field-item label {
   font-size: 13px;
-  color: #475569;
+  color: var(--app-text-secondary);
   font-weight: 500;
 }
 
@@ -407,15 +407,15 @@ const batchCountHint = computed(() => {
 .field-hint {
   margin: 0;
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--field-hint);
   line-height: 1.4;
 }
 
 .field-hint-value code {
   font-family: 'Menlo', 'Consolas', monospace;
   font-size: 11px;
-  color: #475569;
-  background: #f1f5f9;
+  color: var(--app-text-secondary);
+  background: var(--code-bg);
   padding: 1px 4px;
   border-radius: 4px;
 }
@@ -427,8 +427,8 @@ const batchCountHint = computed(() => {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #e2e8f0;
-  color: #64748b;
+  background: var(--app-border-strong);
+  color: var(--app-text-muted);
   font-size: 11px;
   font-weight: 700;
   cursor: help;
@@ -437,7 +437,7 @@ const batchCountHint = computed(() => {
 }
 
 .help-icon:hover {
-  background: #0ea5e9;
+  background: var(--accent);
   color: #fff;
 }
 

@@ -78,7 +78,7 @@ const emit = defineEmits(['test'])
 .block-label {
   font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--app-text-muted);
   margin-bottom: 10px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -86,7 +86,7 @@ const emit = defineEmits(['test'])
 
 .block.divider {
   padding-top: 20px;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid var(--app-border);
 }
 
 .field-list {
@@ -103,7 +103,7 @@ const emit = defineEmits(['test'])
 
 .field-item label {
   font-size: 13px;
-  color: #475569;
+  color: var(--app-text-secondary);
   font-weight: 500;
 }
 
@@ -119,7 +119,7 @@ const emit = defineEmits(['test'])
 .test-hint {
   margin: 10px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--field-hint);
   line-height: 1.5;
   text-align: center;
 }

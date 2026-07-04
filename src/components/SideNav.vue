@@ -1,7 +1,7 @@
 <template>
   <aside class="side-nav">
     <div class="brand">
-      <div class="brand-icon">H</div>
+      <AppLogo :size="40" />
       <div class="brand-text">
         <span class="brand-title">HJ212 模拟器</span>
         <span class="brand-sub">TCP 数据发送工具</span>
@@ -40,7 +40,18 @@
 
     <div class="nav-footer">
       <button type="button" class="about-btn" @click="aboutVisible = true">关于</button>
-      <span class="version">v{{ about.version }}</span>
+      <div class="footer-right">
+        <button
+          type="button"
+          class="theme-btn"
+          :title="theme === 'dark' ? '切换亮色主题' : '切换暗色主题'"
+          @click="toggleTheme"
+        >
+          <span v-if="theme === 'dark'" class="theme-icon" v-html="sunIcon" />
+          <span v-else class="theme-icon" v-html="moonIcon" />
+        </button>
+        <span class="version">v{{ about.version }}</span>
+      </div>
     </div>
 
     <el-dialog
@@ -51,7 +62,7 @@
       class="about-dialog"
     >
       <div class="about-content">
-        <div class="about-logo">H</div>
+        <AppLogo :size="56" class="about-logo-wrap" />
         <h3 class="about-name">{{ about.appName }}</h3>
         <p class="about-version">版本 {{ about.version }}</p>
 
@@ -76,6 +87,8 @@
 <script setup>
 import { ref } from 'vue'
 import { aboutInfo as about } from '../config/about.js'
+import { useTheme } from '../composables/useTheme.js'
+import AppLogo from './AppLogo.vue'
 
 defineProps({
   activeTab: { type: String, default: 'water' }
@@ -83,6 +96,10 @@ defineProps({
 const emit = defineEmits(['update:activeTab'])
 
 const aboutVisible = ref(false)
+const { theme, toggleTheme } = useTheme()
+
+const sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+const moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
 
 const hj212Items = [
   {
@@ -121,9 +138,10 @@ function openSite() {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-  color: #94a3b8;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text-muted);
+  border-right: 1px solid var(--sidebar-border);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .brand {
@@ -131,21 +149,7 @@ function openSite() {
   align-items: center;
   gap: 12px;
   padding: 24px 20px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.brand-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
-  color: #fff;
-  font-weight: 700;
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+  border-bottom: 1px solid var(--sidebar-border);
 }
 
 .brand-text {
@@ -155,7 +159,7 @@ function openSite() {
 }
 
 .brand-title {
-  color: #f1f5f9;
+  color: var(--sidebar-title);
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -163,7 +167,7 @@ function openSite() {
 
 .brand-sub {
   font-size: 11px;
-  color: #64748b;
+  color: var(--sidebar-text-muted);
 }
 
 .nav-body {
@@ -182,7 +186,7 @@ function openSite() {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #64748b;
+  color: var(--sidebar-text-muted);
 }
 
 .nav-item {
@@ -195,7 +199,7 @@ function openSite() {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #cbd5e1;
+  color: var(--sidebar-text);
   font-size: 13px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -204,14 +208,14 @@ function openSite() {
 }
 
 .nav-item:hover:not(.disabled) {
-  background: rgba(255, 255, 255, 0.06);
-  color: #f1f5f9;
+  background: var(--sidebar-hover);
+  color: var(--sidebar-title);
 }
 
 .nav-item.active {
-  background: rgba(14, 165, 233, 0.15);
-  color: #38bdf8;
-  box-shadow: inset 3px 0 0 #0ea5e9;
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
+  box-shadow: inset 3px 0 0 var(--sidebar-active-border);
 }
 
 .nav-item.disabled {
@@ -242,77 +246,89 @@ function openSite() {
   font-size: 10px;
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #64748b;
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text-muted);
 }
 
 .nav-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 14px 16px;
+  border-top: 1px solid var(--sidebar-border);
 }
 
-.about-btn {
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.about-btn,
+.theme-btn {
   border: none;
   background: transparent;
-  color: #94a3b8;
+  color: var(--sidebar-text-muted);
   font-size: 12px;
   cursor: pointer;
-  padding: 4px 0;
+  padding: 4px;
   transition: color 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.about-btn:hover {
-  color: #38bdf8;
+.about-btn:hover,
+.theme-btn:hover {
+  color: var(--sidebar-active-text);
+}
+
+.theme-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+}
+
+.theme-icon :deep(svg) {
+  width: 16px;
+  height: 16px;
 }
 
 .version {
   font-size: 11px;
-  color: #475569;
+  color: var(--sidebar-text-muted);
 }
 
 .about-content {
   text-align: center;
 }
 
-.about-logo {
-  width: 56px;
-  height: 56px;
+.about-logo-wrap {
   margin: 0 auto 12px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
-  color: #fff;
-  font-size: 24px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .about-name {
   margin: 0 0 4px;
   font-size: 16px;
-  color: #1e293b;
+  color: var(--app-text);
 }
 
 .about-version {
   margin: 0 0 20px;
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--app-text-muted);
 }
 
 .about-list {
   margin: 0;
   text-align: left;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid var(--app-border);
   padding-top: 16px;
 }
 
 .about-list dt {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--app-text-muted);
   font-weight: 500;
   margin-bottom: 4px;
 }
@@ -320,7 +336,7 @@ function openSite() {
 .about-list dd {
   margin: 0 0 14px;
   font-size: 13px;
-  color: #334155;
+  color: var(--app-text-secondary);
   word-break: break-word;
   white-space: pre-line;
   line-height: 1.6;
@@ -331,7 +347,7 @@ function openSite() {
 }
 
 .about-link {
-  color: #0ea5e9;
+  color: var(--accent);
   text-decoration: none;
 }
 
