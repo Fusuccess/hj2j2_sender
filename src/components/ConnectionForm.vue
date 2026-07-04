@@ -1,33 +1,62 @@
 <template>
-  <el-form label-width="72px" size="default" class="conn-form">
-    <el-form-item label="目标地址">
-      <el-input v-model="model.host" placeholder="127.0.0.1" />
-    </el-form-item>
-    <el-form-item label="端口">
-      <el-input-number
-        v-model="model.port"
-        :min="1"
-        :max="65535"
-        controls-position="right"
-        style="width: 100%"
-      />
-    </el-form-item>
-    <el-form-item label="连接">
-      <div class="test-row">
-        <el-button type="primary" plain :loading="testing" @click="emit('test')">
-          连接测试
-        </el-button>
-        <el-tag v-if="testStatus === 'success'" type="success" size="small" effect="light">已连通</el-tag>
-        <el-tag v-else-if="testStatus === 'fail'" type="danger" size="small" effect="light">不可达</el-tag>
+  <div class="connection-form">
+    <div class="block">
+      <div class="block-label">服务端</div>
+      <div class="field-list">
+        <div class="field-item">
+          <label>目标地址</label>
+          <el-input v-model="model.host" placeholder="127.0.0.1" />
+        </div>
+        <div class="field-item">
+          <label>端口</label>
+          <el-input-number
+            v-model="model.port"
+            :min="1"
+            :max="65535"
+            controls-position="right"
+            style="width: 100%"
+          />
+        </div>
       </div>
-    </el-form-item>
-    <el-form-item label="MN">
-      <el-input v-model="model.mn" placeholder="设备 MN" />
-    </el-form-item>
-    <el-form-item label="PW">
-      <el-input v-model="model.pw" placeholder="123456" show-password />
-    </el-form-item>
-  </el-form>
+    </div>
+
+    <div class="block divider">
+      <div class="block-label">设备认证</div>
+      <div class="field-list">
+        <div class="field-item">
+          <label>MN</label>
+          <el-input v-model="model.mn" placeholder="设备 MN" />
+        </div>
+        <div class="field-item">
+          <label>PW</label>
+          <el-input v-model="model.pw" placeholder="123456" show-password />
+        </div>
+      </div>
+    </div>
+
+    <div class="block test-block">
+      <el-button
+        type="primary"
+        size="large"
+        plain
+        class="test-btn"
+        :loading="testing"
+        @click="emit('test')"
+      >
+        连接测试
+      </el-button>
+      <div v-if="testStatus" class="test-result" :class="testStatus">
+        <span class="result-dot" />
+        <span v-if="testStatus === 'success'">
+          {{ model.host }}:{{ model.port }} 连接成功
+        </span>
+        <span v-else>
+          {{ model.host }}:{{ model.port }} 无法连接，请检查地址与端口
+        </span>
+      </div>
+      <p v-else class="test-hint">填写完成后测试 TCP 是否可达，再发送报文</p>
+    </div>
+  </div>
 </template>
 
 <script setup>
@@ -40,13 +69,96 @@ const emit = defineEmits(['test'])
 </script>
 
 <style scoped>
-.conn-form :deep(.el-form-item) {
-  margin-bottom: 16px;
+.connection-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
-.test-row {
+
+.block-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.block.divider {
+  padding-top: 20px;
+  border-top: 1px solid #eef2f6;
+}
+
+.field-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-item label {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.test-block {
+  padding-top: 4px;
+}
+
+.test-btn {
+  width: 100%;
+  margin: 0;
+}
+
+.test-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.test-result {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.test-result.success {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.test-result.fail {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.result-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.test-result.success .result-dot {
+  background: #22c55e;
+}
+
+.test-result.fail .result-dot {
+  background: #ef4444;
 }
 </style>
