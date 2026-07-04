@@ -5,6 +5,7 @@
     <main class="main-area">
       <SimulatorPanel v-if="activeTab === 'water'" key="water" monitor="water" />
       <SimulatorPanel v-else-if="activeTab === 'gas'" key="gas" monitor="gas" />
+      <ParserPanel v-else-if="activeTab === 'parse'" key="parse" />
     </main>
   </div>
 </template>
@@ -13,6 +14,7 @@
 import { ref } from 'vue'
 import SideNav from './components/SideNav.vue'
 import SimulatorPanel from './components/SimulatorPanel.vue'
+import ParserPanel from './components/ParserPanel.vue'
 import DisclaimerDialog from './components/DisclaimerDialog.vue'
 import { isDisclaimerAccepted, markDisclaimerAccepted } from './config/disclaimer.js'
 
