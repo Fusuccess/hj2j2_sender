@@ -7,7 +7,8 @@
 - 配置目标地址、端口、MN、PW
 - 废水 / 废气监测类型切换
 - 因子勾选（支持搜索、全选/反选、常用因子快捷选择）
-- 分钟 (CN=2011) / 小时 (CN=2061) / 日 (CN=2031) 报文
+- 废水：实时 (CN=2011) / 小时 (CN=2061) / 日 (CN=2031)
+- 废气：分钟 (CN=2051) / 小时 (CN=2061) / 日 (CN=2031)
 - 自定义因子值，未填写则按 `defaultDataType` 随机生成
 - 预览报文、单条/批量发送、停止发送
 - 实时显示发送帧与服务端 ACK
@@ -73,7 +74,7 @@ scripts/           因子数据构建脚本
 帧格式：`##` + 4 位长度 + body + CRC16 + `\r\n`
 
 - 废水 ST=32，废气 ST=31
-- 分钟报文：`{code}-Rtd={val},{code}-Flag=N`
+- 废水实时 / 废气分钟：`{code}-Rtd={val},{code}-Flag=N`
 - 小时/日报文：`Min/Avg/Max/Cou(流量类) + Flag`
 
 参考实现：[EcoFlowDm/scripts/hj212-send.js](../EcoFlowDm/scripts/hj212-send.js)
