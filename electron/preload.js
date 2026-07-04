@@ -1,0 +1,13 @@
+const { contextBridge, ipcRenderer } = require('electron')
+
+contextBridge.exposeInMainWorld('hj212', {
+  previewFrame: config => ipcRenderer.invoke('hj212:previewFrame', config),
+  sendFrame: config => ipcRenderer.invoke('hj212:sendFrame', config),
+  sendBatch: config => ipcRenderer.invoke('hj212:sendBatch', config),
+  cancelSend: () => ipcRenderer.invoke('hj212:cancelSend'),
+  onLog: callback => {
+    const handler = (_event, entry) => callback(entry)
+    ipcRenderer.on('hj212:log', handler)
+    return () => ipcRenderer.removeListener('hj212:log', handler)
+  }
+})
