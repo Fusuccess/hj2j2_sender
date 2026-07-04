@@ -76,9 +76,10 @@ watch(() => props.logs.length, async () => {
 .logs {
   flex: 1;
   overflow-y: auto;
-  background: #1e1e1e;
-  border-radius: 6px;
-  padding: 8px;
+  background: #0f172a;
+  border-radius: 8px;
+  padding: 10px 12px;
+  border: 1px solid #1e293b;
 }
 .empty {
   color: #888;

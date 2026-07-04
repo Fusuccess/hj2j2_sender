@@ -15,10 +15,11 @@
 
     <el-table
       :data="filteredFactors"
-      height="360"
+      height="100%"
       size="small"
       border
       stripe
+      class="factor-table"
       @selection-change="handleSelectionChange"
       ref="tableRef"
     >
@@ -117,7 +118,14 @@ onMounted(syncTableSelection)
 .factor-selector {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  height: 100%;
+  min-height: 280px;
+}
+.factor-table {
+  flex: 1;
+  border-radius: 8px;
+  overflow: hidden;
 }
 .toolbar {
   display: flex;
