@@ -53,8 +53,31 @@
           />
         </div>
         <div class="field-item">
-          <label>DataTime</label>
-          <el-input v-model="model.dataTime" placeholder="留空则自动生成" clearable />
+          <div class="field-label-row">
+            <label>DataTime</label>
+            <el-tooltip placement="top" effect="light" :show-after="200" popper-class="datatime-tooltip-popper">
+              <template #content>
+                <div class="datatime-tip">
+                  <p><strong>手动填写格式</strong></p>
+                  <p>14 位数字：<code>yyyyMMddHHmmss</code></p>
+                  <p>示例：<code>20260704143000</code></p>
+                  <p class="tip-divider"><strong>留空自动生成</strong></p>
+                  <p>{{ autoRuleText }}</p>
+                  <p v-if="model.count > 1" class="tip-batch">
+                    批量发送时，第 N 条在首条基础上递增：
+                    {{ batchOffsetText }}
+                  </p>
+                </div>
+              </template>
+              <span class="help-icon" tabindex="0">?</span>
+            </el-tooltip>
+          </div>
+          <el-input
+            v-model="model.dataTime"
+            placeholder="yyyyMMddHHmmss，如 20260704143000"
+            clearable
+            maxlength="14"
+          />
         </div>
       </div>
     </div>
@@ -93,6 +116,24 @@ const periodOptions = computed(() => {
     { value: 'hour', name: '小时数据', cn: '2061' },
     { value: 'day', name: '日数据', cn: '2031' }
   ]
+})
+
+const autoRuleText = computed(() => {
+  const map = {
+    minute: '取当前时间，秒归零。例：14:30:25 → 14:30:00',
+    hour: '取当前整点，分秒归零。例：14:30:25 → 14:00:00',
+    day: '取当天 0 点。例：2026-07-04 14:30 → 2026-07-04 00:00:00'
+  }
+  return map[props.model.period] || map.hour
+})
+
+const batchOffsetText = computed(() => {
+  const map = {
+    minute: '每条 +1 分钟',
+    hour: '每条 +1 小时',
+    day: '每条 +1 天'
+  }
+  return map[props.model.period] || map.hour
 })
 </script>
 
@@ -186,6 +227,33 @@ const periodOptions = computed(() => {
   font-weight: 500;
 }
 
+.field-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.help-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: help;
+  line-height: 1;
+  user-select: none;
+}
+
+.help-icon:hover {
+  background: #0ea5e9;
+  color: #fff;
+}
+
 .actions {
   display: flex;
   flex-direction: column;
@@ -196,5 +264,41 @@ const periodOptions = computed(() => {
 .actions .el-button {
   width: 100%;
   margin: 0;
+}
+</style>
+
+<style>
+.datatime-tooltip-popper .datatime-tip {
+  max-width: 280px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.datatime-tooltip-popper .datatime-tip p {
+  margin: 0 0 6px;
+}
+
+.datatime-tooltip-popper .datatime-tip p:last-child {
+  margin-bottom: 0;
+}
+
+.datatime-tooltip-popper .datatime-tip code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  font-family: 'Menlo', 'Consolas', monospace;
+  font-size: 11px;
+}
+
+.datatime-tooltip-popper .datatime-tip .tip-divider {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.datatime-tooltip-popper .datatime-tip .tip-batch {
+  color: #64748b;
+  font-size: 11px;
 }
 </style>
