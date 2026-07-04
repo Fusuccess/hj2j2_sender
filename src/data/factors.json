@@ -1,0 +1,1563 @@
+{
+  "water": [
+    {
+      "code": "w00000",
+      "name": "废水流量",
+      "aliasCode": "B01",
+      "concentrationUnit": "L/s",
+      "emissionUnit": "m3",
+      "defaultDataType": "N5.2"
+    },
+    {
+      "code": "w01001",
+      "name": "pH值",
+      "aliasCode": "001",
+      "concentrationUnit": "无量纲",
+      "emissionUnit": null,
+      "defaultDataType": "N2.2"
+    },
+    {
+      "code": "w01002",
+      "name": "色度",
+      "aliasCode": "002",
+      "concentrationUnit": "[色]度",
+      "emissionUnit": null,
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "w01006",
+      "name": "溶解性总固体",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4"
+    },
+    {
+      "code": "w01009",
+      "name": "溶解氧",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": null,
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w01010",
+      "name": "水温",
+      "aliasCode": null,
+      "concentrationUnit": "℃",
+      "emissionUnit": null,
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w01012",
+      "name": "悬浮物",
+      "aliasCode": "003",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4"
+    },
+    {
+      "code": "w01014",
+      "name": "电导率",
+      "aliasCode": null,
+      "concentrationUnit": "µS/cm",
+      "emissionUnit": null,
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w01017",
+      "name": "五日生化需氧量",
+      "aliasCode": "010",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N5.1"
+    },
+    {
+      "code": "w01018",
+      "name": "化学需氧量",
+      "aliasCode": "011",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N5.1"
+    },
+    {
+      "code": "w01019",
+      "name": "高锰酸盐指数",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w01020",
+      "name": "总有机碳",
+      "aliasCode": "015",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w02003",
+      "name": "粪大肠菌群",
+      "aliasCode": "550",
+      "concentrationUnit": "个/L",
+      "emissionUnit": null,
+      "defaultDataType": "N9"
+    },
+    {
+      "code": "w02006",
+      "name": "细菌总数",
+      "aliasCode": null,
+      "concentrationUnit": "个/L",
+      "emissionUnit": null,
+      "defaultDataType": "N9"
+    },
+    {
+      "code": "w03001",
+      "name": "总α放射性",
+      "aliasCode": "570",
+      "concentrationUnit": "Bq/L",
+      "emissionUnit": null,
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w03002",
+      "name": "总β放射性",
+      "aliasCode": "571",
+      "concentrationUnit": "Bq/L",
+      "emissionUnit": null,
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w19001",
+      "name": "表面活性剂",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "w19002",
+      "name": "阴离子表面活性剂",
+      "aliasCode": "520",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "w1911x",
+      "name": "产品产量",
+      "aliasCode": null,
+      "concentrationUnit": null,
+      "emissionUnit": null,
+      "defaultDataType": "-"
+    },
+    {
+      "code": "w19102",
+      "name": "明渠流量计液位",
+      "aliasCode": null,
+      "concentrationUnit": "mm",
+      "emissionUnit": null,
+      "defaultDataType": "N5"
+    },
+    {
+      "code": "w20012",
+      "name": "钡",
+      "aliasCode": "039",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20023",
+      "name": "硼",
+      "aliasCode": "037",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20038",
+      "name": "钴（总钴）",
+      "aliasCode": "040",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.4"
+    },
+    {
+      "code": "w20061",
+      "name": "钼",
+      "aliasCode": "038",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.4"
+    },
+    {
+      "code": "w20089",
+      "name": "铊",
+      "aliasCode": "041",
+      "concentrationUnit": "ng/L",
+      "emissionUnit": "mg",
+      "defaultDataType": "N4"
+    },
+    {
+      "code": "w20092",
+      "name": "锡",
+      "aliasCode": "036",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w20111",
+      "name": "总汞",
+      "aliasCode": "020",
+      "concentrationUnit": "μg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "w20113",
+      "name": "烷基汞",
+      "aliasCode": "021",
+      "concentrationUnit": "ng/L",
+      "emissionUnit": "mg",
+      "defaultDataType": "N4"
+    },
+    {
+      "code": "w20115",
+      "name": "总镉",
+      "aliasCode": "022",
+      "concentrationUnit": "μg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w20116",
+      "name": "总铬",
+      "aliasCode": "023",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20117",
+      "name": "六价铬",
+      "aliasCode": "024",
+      "concentrationUnit": "μg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N2.3"
+    },
+    {
+      "code": "w20119",
+      "name": "总砷",
+      "aliasCode": "026",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N2.6"
+    },
+    {
+      "code": "w20120",
+      "name": "总铅",
+      "aliasCode": "027",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N4"
+    },
+    {
+      "code": "w20121",
+      "name": "总镍",
+      "aliasCode": "028",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "w20122",
+      "name": "总铜",
+      "aliasCode": "029",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "w20123",
+      "name": "总锌",
+      "aliasCode": "030",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20124",
+      "name": "总锰",
+      "aliasCode": "031",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20125",
+      "name": "总铁",
+      "aliasCode": "032",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20126",
+      "name": "总银",
+      "aliasCode": "033",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20127",
+      "name": "总铍",
+      "aliasCode": "034",
+      "concentrationUnit": "μg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20128",
+      "name": "总硒",
+      "aliasCode": "035",
+      "concentrationUnit": "μg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "w20138",
+      "name": "铜",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20139",
+      "name": "锌",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20140",
+      "name": "硒",
+      "aliasCode": null,
+      "concentrationUnit": "μg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20141",
+      "name": "砷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20142",
+      "name": "汞",
+      "aliasCode": null,
+      "concentrationUnit": "μg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20143",
+      "name": "镉",
+      "aliasCode": null,
+      "concentrationUnit": "μg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20144",
+      "name": "铅",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w20200",
+      "name": "总锡",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w21001",
+      "name": "总氮",
+      "aliasCode": "065",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "w21003",
+      "name": "氨氮",
+      "aliasCode": "060",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "w21004",
+      "name": "凯氏氮",
+      "aliasCode": "062",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w21006",
+      "name": "亚硝酸盐",
+      "aliasCode": "063",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N2.3"
+    },
+    {
+      "code": "w21007",
+      "name": "硝酸盐",
+      "aliasCode": "064",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N2.3"
+    },
+    {
+      "code": "w21011",
+      "name": "总磷",
+      "aliasCode": "101",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w21016",
+      "name": "氰化物",
+      "aliasCode": "070",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w21017",
+      "name": "氟化物",
+      "aliasCode": "072",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "w21019",
+      "name": "硫化物",
+      "aliasCode": "071",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w21022",
+      "name": "氯化物",
+      "aliasCode": "090",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "w21024",
+      "name": "余氯",
+      "aliasCode": "092",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "w21038",
+      "name": "硫酸盐",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N6"
+    },
+    {
+      "code": "w22001",
+      "name": "石油类",
+      "aliasCode": "080",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "w23002",
+      "name": "挥发酚",
+      "aliasCode": "110",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.4"
+    },
+    {
+      "code": "w25043",
+      "name": "苯并[a]芘",
+      "aliasCode": "540",
+      "concentrationUnit": "μg/L",
+      "emissionUnit": "g",
+      "defaultDataType": "N5.1"
+    },
+    {
+      "code": "w33001",
+      "name": "六六六",
+      "aliasCode": "350",
+      "concentrationUnit": "ng/L",
+      "emissionUnit": "mg",
+      "defaultDataType": "N4"
+    },
+    {
+      "code": "w33007",
+      "name": "滴滴涕",
+      "aliasCode": "351",
+      "concentrationUnit": "ng/L",
+      "emissionUnit": "mg",
+      "defaultDataType": "N4"
+    },
+    {
+      "code": "w34011",
+      "name": "臭氧",
+      "aliasCode": null,
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "w99001",
+      "name": "有机氮",
+      "aliasCode": "061",
+      "concentrationUnit": "mg/L",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.1"
+    }
+  ],
+  "gas": [
+    {
+      "code": "a00000",
+      "name": "废气流量",
+      "aliasCode": "B02",
+      "concentrationUnit": "m3/s",
+      "emissionUnit": "m3",
+      "defaultDataType": "N6.1"
+    },
+    {
+      "code": "a01001",
+      "name": "气象温度",
+      "aliasCode": null,
+      "concentrationUnit": "℃",
+      "emissionUnit": null,
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "a01002",
+      "name": "气象湿度",
+      "aliasCode": null,
+      "concentrationUnit": "%",
+      "emissionUnit": null,
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "a01006",
+      "name": "气象气压",
+      "aliasCode": null,
+      "concentrationUnit": "kPa",
+      "emissionUnit": null,
+      "defaultDataType": "N5.3"
+    },
+    {
+      "code": "a01007",
+      "name": "气象风速",
+      "aliasCode": null,
+      "concentrationUnit": "m/s",
+      "emissionUnit": null,
+      "defaultDataType": "N4.1"
+    },
+    {
+      "code": "a01008",
+      "name": "气象风向",
+      "aliasCode": null,
+      "concentrationUnit": "°",
+      "emissionUnit": null,
+      "defaultDataType": "N4"
+    },
+    {
+      "code": "a01010",
+      "name": "林格曼黑度",
+      "aliasCode": "37",
+      "concentrationUnit": "无量纲",
+      "emissionUnit": null,
+      "defaultDataType": "N1"
+    },
+    {
+      "code": "a01011",
+      "name": "废气流速",
+      "aliasCode": "S02",
+      "concentrationUnit": "m/s",
+      "emissionUnit": null,
+      "defaultDataType": "N2.2"
+    },
+    {
+      "code": "a01012",
+      "name": "废气温度",
+      "aliasCode": "S03",
+      "concentrationUnit": "℃",
+      "emissionUnit": null,
+      "defaultDataType": "N3.1"
+    },
+    {
+      "code": "a01013",
+      "name": "废气压力",
+      "aliasCode": "S08",
+      "concentrationUnit": "kPa",
+      "emissionUnit": null,
+      "defaultDataType": "N2.3"
+    },
+    {
+      "code": "a01014",
+      "name": "废气含湿量",
+      "aliasCode": "S05",
+      "concentrationUnit": "%",
+      "emissionUnit": null,
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "a01015",
+      "name": "制冷温度",
+      "aliasCode": "S06",
+      "concentrationUnit": "℃",
+      "emissionUnit": null,
+      "defaultDataType": "N2.1"
+    },
+    {
+      "code": "a01016",
+      "name": "烟道截面积",
+      "aliasCode": "S07",
+      "concentrationUnit": "m2",
+      "emissionUnit": null,
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "a01017",
+      "name": "废气动压",
+      "aliasCode": "S04",
+      "concentrationUnit": "kPa",
+      "emissionUnit": null,
+      "defaultDataType": "N2.3"
+    },
+    {
+      "code": "a01901",
+      "name": "焚烧炉平均温度",
+      "aliasCode": null,
+      "concentrationUnit": "℃",
+      "emissionUnit": null,
+      "defaultDataType": "N4.1"
+    },
+    {
+      "code": "a01902",
+      "name": "焚烧炉DCS温度",
+      "aliasCode": null,
+      "concentrationUnit": "℃",
+      "emissionUnit": null,
+      "defaultDataType": "N4.1"
+    },
+    {
+      "code": "a0191x",
+      "name": "产品产量",
+      "aliasCode": null,
+      "concentrationUnit": null,
+      "emissionUnit": null,
+      "defaultDataType": "-"
+    },
+    {
+      "code": "a05001",
+      "name": "二氧化碳",
+      "aliasCode": "30",
+      "concentrationUnit": "%",
+      "emissionUnit": null,
+      "defaultDataType": "N2.2"
+    },
+    {
+      "code": "a05002",
+      "name": "甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "a05003",
+      "name": "氧化亚氮",
+      "aliasCode": null,
+      "concentrationUnit": "ng/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "a05008",
+      "name": "三氯一氟甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a05009",
+      "name": "二氯二氟甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a05013",
+      "name": "三氯三氟乙烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a06001",
+      "name": "降水量",
+      "aliasCode": null,
+      "concentrationUnit": "mm",
+      "emissionUnit": null,
+      "defaultDataType": "N4.1"
+    },
+    {
+      "code": "a10903",
+      "name": "助燃空气初始氧含量",
+      "aliasCode": null,
+      "concentrationUnit": "%",
+      "emissionUnit": null,
+      "defaultDataType": "N2.2"
+    },
+    {
+      "code": "a19001",
+      "name": "氧含量",
+      "aliasCode": "S01",
+      "concentrationUnit": "%",
+      "emissionUnit": null,
+      "defaultDataType": "N2.2"
+    },
+    {
+      "code": "a20007",
+      "name": "砷",
+      "aliasCode": null,
+      "concentrationUnit": "ng/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N1.6"
+    },
+    {
+      "code": "a20016",
+      "name": "铍及其化合物",
+      "aliasCode": "36",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.4"
+    },
+    {
+      "code": "a20025",
+      "name": "镉及其化合物",
+      "aliasCode": "33",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.4"
+    },
+    {
+      "code": "a20026",
+      "name": "镉",
+      "aliasCode": null,
+      "concentrationUnit": "ng/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a20043",
+      "name": "铅及其化合物",
+      "aliasCode": "32",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N2.4"
+    },
+    {
+      "code": "a20044",
+      "name": "铅",
+      "aliasCode": null,
+      "concentrationUnit": "ng/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a20057",
+      "name": "汞及其化合物",
+      "aliasCode": "31",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.4"
+    },
+    {
+      "code": "a20058",
+      "name": "汞",
+      "aliasCode": null,
+      "concentrationUnit": "ng/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "a20063",
+      "name": "镍及其化合物",
+      "aliasCode": "35",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a20091",
+      "name": "锡及其化合物",
+      "aliasCode": "34",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a21001",
+      "name": "氨（氨气）",
+      "aliasCode": "10",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a21002",
+      "name": "氮氧化物",
+      "aliasCode": "03",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "a21003",
+      "name": "一氧化氮",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "a21004",
+      "name": "二氧化氮",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "a21005",
+      "name": "一氧化碳",
+      "aliasCode": "04",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N5.1"
+    },
+    {
+      "code": "a21017",
+      "name": "氰化物",
+      "aliasCode": "07",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a21018",
+      "name": "氟化物",
+      "aliasCode": "06",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N2.3"
+    },
+    {
+      "code": "a21022",
+      "name": "氯气",
+      "aliasCode": "11",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a21024",
+      "name": "氯化氢",
+      "aliasCode": "08",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a21026",
+      "name": "二氧化硫",
+      "aliasCode": "02",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N5.2"
+    },
+    {
+      "code": "a21028",
+      "name": "硫化氢",
+      "aliasCode": "05",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.2"
+    },
+    {
+      "code": "a23001",
+      "name": "酚类",
+      "aliasCode": "27",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a24003",
+      "name": "二氯甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24004",
+      "name": "三氯甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24005",
+      "name": "四氯甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24006",
+      "name": "二溴一氯甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24007",
+      "name": "一溴二氯甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24008",
+      "name": "溴甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24009",
+      "name": "三溴甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24015",
+      "name": "氯乙烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24016",
+      "name": "1,1-二氯乙烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24017",
+      "name": "1,2-二氯乙烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24018",
+      "name": "1,1,1-三氯乙烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24019",
+      "name": "1,1,2-三氯乙烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24020",
+      "name": "1,1,2,2-四氯乙烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24027",
+      "name": "1,2-二氯丙烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24034",
+      "name": "1,2-二溴乙烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24036",
+      "name": "环己烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24042",
+      "name": "正己烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24043",
+      "name": "正庚烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24046",
+      "name": "氯乙烯",
+      "aliasCode": "29",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a24047",
+      "name": "1,1-二氯乙烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24049",
+      "name": "三氯乙烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24050",
+      "name": "四氯乙烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24053",
+      "name": "丙烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24054",
+      "name": "1,3-二氯丙烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24072",
+      "name": "1,4-二恶烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24078",
+      "name": "1,3-丁二烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24087",
+      "name": "碳氢化合物",
+      "aliasCode": "25",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N5.2"
+    },
+    {
+      "code": "a24088",
+      "name": "非甲烷总烃",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24099",
+      "name": "氯甲烷",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24110",
+      "name": "反式-1,2-二氯乙烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24111",
+      "name": "顺式-1,2-二氯乙烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24112",
+      "name": "反式-1,3-二氯丙烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a24113",
+      "name": "六氯-1,3-丁二烯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25002",
+      "name": "苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25003",
+      "name": "甲苯",
+      "aliasCode": "17",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "a25004",
+      "name": "乙苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25005",
+      "name": "二甲苯",
+      "aliasCode": "18",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "a25006",
+      "name": "1,2-二甲基苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25007",
+      "name": "1,3-二甲基苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25008",
+      "name": "1,4-二甲基苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25010",
+      "name": "氯苯",
+      "aliasCode": "23",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a25011",
+      "name": "1,2-二氯苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25012",
+      "name": "1,3-二氯苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25013",
+      "name": "1,4-二氯苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25014",
+      "name": "1-乙基-4-甲基苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25015",
+      "name": "1,2,4-三氯苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25019",
+      "name": "1,2,4-三甲基苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25020",
+      "name": "1,2,3-三甲基苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25021",
+      "name": "1,3,5-三甲基苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25023",
+      "name": "硝基苯",
+      "aliasCode": "22",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.4"
+    },
+    {
+      "code": "a25038",
+      "name": "乙烯基苯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a25044",
+      "name": "苯并[a]芘",
+      "aliasCode": "20",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a25072",
+      "name": "四氢呋喃",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a26001",
+      "name": "苯胺类",
+      "aliasCode": "21",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a29017",
+      "name": "乙酸乙酯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a29026",
+      "name": "乙酸乙烯酯",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a30001",
+      "name": "甲醇",
+      "aliasCode": "28",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a30008",
+      "name": "异丙醇",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a30022",
+      "name": "硫醇",
+      "aliasCode": "13",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a31001",
+      "name": "甲醛",
+      "aliasCode": "19",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a31002",
+      "name": "乙醛",
+      "aliasCode": "26",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.4"
+    },
+    {
+      "code": "a31024",
+      "name": "丙酮",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a31025",
+      "name": "2-丁酮",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a31030",
+      "name": "甲基异丁基甲酮",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a34001",
+      "name": "总悬浮颗粒物TSP",
+      "aliasCode": null,
+      "concentrationUnit": "ng/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a34002",
+      "name": "可吸入颗粒物PM10",
+      "aliasCode": null,
+      "concentrationUnit": "ng/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a34004",
+      "name": "细微颗粒物PM2.5",
+      "aliasCode": null,
+      "concentrationUnit": "ng/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a34005",
+      "name": "亚微米颗粒物PM1.0",
+      "aliasCode": null,
+      "concentrationUnit": "ng/m3",
+      "emissionUnit": "g",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a34011",
+      "name": "降尘",
+      "aliasCode": null,
+      "concentrationUnit": "t/km2•m",
+      "emissionUnit": null,
+      "defaultDataType": "N"
+    },
+    {
+      "code": "a34013",
+      "name": "颗粒物（烟尘）",
+      "aliasCode": "01",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.1"
+    },
+    {
+      "code": "a34017",
+      "name": "炭黑尘",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.2"
+    },
+    {
+      "code": "a34038",
+      "name": "沥青烟",
+      "aliasCode": "09",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a34039",
+      "name": "硫酸雾",
+      "aliasCode": "14",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    },
+    {
+      "code": "a34040",
+      "name": "铬酸雾",
+      "aliasCode": "15",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N2.3"
+    },
+    {
+      "code": "a99010",
+      "name": "丙烯腈",
+      "aliasCode": null,
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N7.3"
+    },
+    {
+      "code": "a99049",
+      "name": "光气",
+      "aliasCode": "24",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N3.3"
+    },
+    {
+      "code": "a99051",
+      "name": "二硫化碳",
+      "aliasCode": "12",
+      "concentrationUnit": "mg/m3",
+      "emissionUnit": "kg",
+      "defaultDataType": "N4.3"
+    }
+  ],
+  "defaultWater": [
+    "w00000",
+    "w01001",
+    "w01018",
+    "w21003",
+    "w21011"
+  ],
+  "defaultGas": [
+    "a34013",
+    "a21026",
+    "a21002",
+    "a24088"
+  ]
+}
