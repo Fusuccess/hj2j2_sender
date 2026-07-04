@@ -1,5 +1,6 @@
 <template>
-  <div class="app-root">
+  <DisclaimerDialog v-if="!accepted" @accept="handleAccept" />
+  <div v-else class="app-root">
     <SideNav v-model:active-tab="activeTab" />
     <main class="main-area">
       <SimulatorPanel v-if="activeTab === 'water'" key="water" monitor="water" />
@@ -12,8 +13,16 @@
 import { ref } from 'vue'
 import SideNav from './components/SideNav.vue'
 import SimulatorPanel from './components/SimulatorPanel.vue'
+import DisclaimerDialog from './components/DisclaimerDialog.vue'
+import { isDisclaimerAccepted, markDisclaimerAccepted } from './config/disclaimer.js'
 
 const activeTab = ref('water')
+const accepted = ref(isDisclaimerAccepted())
+
+function handleAccept() {
+  markDisclaimerAccepted()
+  accepted.value = true
+}
 </script>
 
 <style scoped>
