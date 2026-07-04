@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('hj212', {
   sendBatch: config => ipcRenderer.invoke('hj212:sendBatch', config),
   cancelSend: () => ipcRenderer.invoke('hj212:cancelSend'),
   testConnection: config => ipcRenderer.invoke('hj212:testConnection', config),
+  openExternal: url => ipcRenderer.invoke('hj212:openExternal', url),
   onLog: callback => {
     const handler = (_event, entry) => callback(entry)
     ipcRenderer.on('hj212:log', handler)

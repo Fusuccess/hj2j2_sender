@@ -39,16 +39,50 @@
     </nav>
 
     <div class="nav-footer">
-      <span>v1.0.0</span>
+      <button type="button" class="about-btn" @click="aboutVisible = true">关于</button>
+      <span class="version">v{{ about.version }}</span>
     </div>
+
+    <el-dialog
+      v-model="aboutVisible"
+      :title="about.appName"
+      width="400px"
+      align-center
+      class="about-dialog"
+    >
+      <div class="about-content">
+        <div class="about-logo">H</div>
+        <h3 class="about-name">{{ about.appName }}</h3>
+        <p class="about-version">版本 {{ about.version }}</p>
+
+        <dl class="about-list">
+          <dt>作者主站</dt>
+          <dd>
+            <a href="#" class="about-link" @click.prevent="openSite">{{ about.authorSiteLabel }}</a>
+          </dd>
+          <dt>软件协议</dt>
+          <dd>{{ about.agreement }}</dd>
+          <dt>软件许可</dt>
+          <dd>{{ about.license }}</dd>
+        </dl>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="aboutVisible = false">确定</el-button>
+      </template>
+    </el-dialog>
   </aside>
 </template>
 
 <script setup>
+import { ref } from 'vue'
+import { aboutInfo as about } from '../config/about.js'
+
 defineProps({
   activeTab: { type: String, default: 'water' }
 })
 const emit = defineEmits(['update:activeTab'])
+
+const aboutVisible = ref(false)
 
 const hj212Items = [
   {
@@ -70,6 +104,14 @@ const futureItems = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>'
   }
 ]
+
+function openSite() {
+  if (window.hj212?.openExternal) {
+    window.hj212.openExternal(about.authorSite)
+  } else {
+    window.open(about.authorSite, '_blank')
+  }
+}
 </script>
 
 <style scoped>
@@ -205,9 +247,93 @@ const futureItems = [
 }
 
 .nav-footer {
-  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.about-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.2s;
+}
+
+.about-btn:hover {
+  color: #38bdf8;
+}
+
+.version {
   font-size: 11px;
   color: #475569;
+}
+
+.about-content {
+  text-align: center;
+}
+
+.about-logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-name {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: #1e293b;
+}
+
+.about-version {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.about-list {
+  margin: 0;
+  text-align: left;
+  border-top: 1px solid #eef2f6;
+  padding-top: 16px;
+}
+
+.about-list dt {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.about-list dd {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #334155;
+  word-break: break-all;
+}
+
+.about-list dd:last-child {
+  margin-bottom: 0;
+}
+
+.about-link {
+  color: #0ea5e9;
+  text-decoration: none;
+}
+
+.about-link:hover {
+  text-decoration: underline;
 }
 </style>

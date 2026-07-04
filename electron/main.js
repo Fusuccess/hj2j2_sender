@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron')
+const { app, BrowserWindow, ipcMain, shell } = require('electron')
 const path = require('path')
 const { buildFramePayload, sendSingleFrame, testConnection } = require('../src/core/hj212')
 
@@ -138,6 +138,12 @@ ipcMain.handle('hj212:testConnection', async (_event, config) => {
     message: result.success ? result.message : result.error
   })
   return result
+})
+
+ipcMain.handle('hj212:openExternal', (_event, url) => {
+  if (url && /^https?:\/\//i.test(url)) {
+    shell.openExternal(url)
+  }
 })
 
 function sleep(ms) {
