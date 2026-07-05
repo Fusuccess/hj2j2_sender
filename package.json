@@ -7,16 +7,24 @@
     "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
     "build:web": "vite build",
     "build": "vite build && electron-builder",
-    "build:mac": "vite build && electron-builder --mac",
+    "build:mac": "vite build && node scripts/build-mac.js arm64",
+    "build:mac:x64": "vite build && node scripts/build-mac.js x64",
+    "build:mac:all": "vite build && node scripts/build-mac.js arm64 && node scripts/build-mac.js x64",
     "build:win": "vite build && electron-builder --win",
     "build:linux": "vite build && electron-builder --linux",
-    "build:factors": "node scripts/build-factors.js"
+    "build:factors": "node scripts/build-factors.js",
+    "build:icons": "node scripts/build-icons.js",
+    "prebuild": "node scripts/build-icons.js",
+    "prebuild:mac": "node scripts/build-icons.js",
+    "prebuild:win": "node scripts/build-icons.js",
+    "prebuild:linux": "node scripts/build-icons.js"
   },
   "build": {
     "appId": "com.xingyihui.hj212-simulator",
     "productName": "HJ212模拟发送程序",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "files": [
       "dist/**/*",
@@ -26,24 +34,47 @@
       "package.json"
     ],
     "mac": {
+      "icon": "build/icon.icns",
       "target": [
-        { "target": "dmg", "arch": ["x64", "arm64"] }
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
       ],
       "category": "public.app-category.developer-tools"
     },
+    "dmg": {
+      "title": "HJ212-${version}${arch}"
+    },
     "win": {
+      "icon": "build/icon.ico",
+      "executableName": "HJ212-Simulator",
       "target": [
-        { "target": "nsis", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "linux": {
+      "icon": "build/icon.png",
       "target": [
-        { "target": "AppImage", "arch": ["x64"] }
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "HJ212模拟发送程序"
     }
   },
   "devDependencies": {
@@ -51,6 +82,8 @@
     "concurrently": "^9.1.2",
     "electron": "^34.0.0",
     "electron-builder": "^25.1.8",
+    "sharp": "^0.35.3",
+    "to-ico": "^1.1.5",
     "vite": "^6.0.7",
     "wait-on": "^8.0.1"
   },

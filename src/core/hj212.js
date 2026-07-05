@@ -32,17 +32,17 @@ function buildFramePayload(config) {
   const period = config.period || 'hour'
   const monitor = config.monitor || 'water'
 
-  const index = config.index || 0
+  const index = config.index ?? 0
   const qn = config.qn || buildQn(index)
-  const dataTime = offsetDataTime(
-    config.dataTime || buildDataTime(period),
-    period,
-    index
-  )
+  const baseDataTime = config.baseDataTime ?? config.dataTime ?? buildDataTime(period)
+  const dataTime = offsetDataTime(baseDataTime, period, index)
   const st = config.st || ST_MAP[monitor] || '32'
   const cn = config.cn || resolveCn(monitor, period)
   const pw = config.pw || '123456'
-  const mn = config.mn || '2020010204'
+  const mn = (config.mn || '').trim()
+  if (!mn) {
+    throw new Error('请填写设备 MN')
+  }
   const flag = config.flag || '4'
 
   const cpContent = buildCpContent({
@@ -104,16 +104,36 @@ function buildDataTime(period) {
 }
 
 function offsetDataTime(dataTime, period, index) {
-  if (index === 0) return dataTime
+  const step = Number(index) || 0
+  if (step === 0) return dataTime
   const date = parseDateTime(dataTime)
   if (period === 'day') {
-    date.setDate(date.getDate() + index)
+    date.setDate(date.getDate() + step)
   } else if (period === 'hour') {
-    date.setHours(date.getHours() + index)
+    date.setHours(date.getHours() + step)
   } else {
-    date.setMinutes(date.getMinutes() + index)
+    date.setMinutes(date.getMinutes() + step)
   }
   return formatDate(date, 'yyyyMMddHHmmss')
+}
+
+function buildBatchFramePayloads(config) {
+  const count = Number(config.count) || 1
+  const period = config.period || 'hour'
+  const baseDataTime = config.dataTime || buildDataTime(period)
+  const payloads = []
+
+  for (let i = 0; i < count; i++) {
+    payloads.push(
+      buildFramePayload({
+        ...config,
+        index: i,
+        baseDataTime
+      })
+    )
+  }
+
+  return payloads
 }
 
 function parseDateTime(value) {
@@ -240,6 +260,7 @@ function sendSingleFrame(frame, options) {
 
 module.exports = {
   buildFramePayload,
+  buildBatchFramePayloads,
   buildFrame,
   buildBody: buildFramePayload,
   crc16Hex,

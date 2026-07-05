@@ -76,19 +76,18 @@ import LogPanel from './LogPanel.vue'
 import factorData from '../data/factors.json'
 
 const props = defineProps({
-  monitor: { type: String, required: true }
+  monitor: { type: String, required: true },
+  active: { type: Boolean, default: true }
 })
 
 const defaults = {
   water: {
-    mn: '2020010204',
     factors: [...factorData.defaultWater],
     title: '废水监测设备模拟',
     desc: '模拟水污染源在线监测设备，上传实时/小时/日数据（ST=32）',
     st: '32'
   },
   gas: {
-    mn: 'XTHB2024103101',
     factors: [...factorData.defaultGas],
     title: '废气监测设备模拟',
     desc: '模拟废气污染源在线监测设备，上传分钟/小时/日数据（ST=31）',
@@ -104,7 +103,7 @@ const stCode = computed(() => meta.value.st)
 const form = reactive({
   host: '127.0.0.1',
   port: 9014,
-  mn: meta.value.mn,
+  mn: '',
   pw: '123456',
   monitor: props.monitor,
   period: 'hour',
@@ -154,20 +153,43 @@ function pushLog(entry) {
 }
 
 async function handlePreview() {
+  if (!form.mn.trim()) {
+    ElMessage.warning('请填写设备 MN')
+    return
+  }
   if (selectedCodes.value.length === 0) {
     ElMessage.warning('请至少选择一个监测因子')
     return
   }
   try {
-    const result = await window.hj212.previewFrame(buildConfig())
-    pushLog({ type: 'preview', time: new Date().toISOString(), frame: result.frame.trim() })
-    ElMessage.success('报文预览已生成')
+    const config = buildConfig()
+    const result = await window.hj212.previewFrame(config)
+    if (result.batch) {
+      for (const item of result.payloads) {
+        pushLog({
+          type: 'preview',
+          time: new Date().toISOString(),
+          frame: item.frame.trim(),
+          index: item.index + 1,
+          total: config.count
+        })
+      }
+      const times = result.payloads.map(item => item.dataTime).join(' → ')
+      ElMessage.success(`已预览 ${config.count} 条报文，DataTime：${times}`)
+    } else {
+      pushLog({ type: 'preview', time: new Date().toISOString(), frame: result.frame.trim() })
+      ElMessage.success('报文预览已生成')
+    }
   } catch (error) {
     ElMessage.error(error.message || '预览失败')
   }
 }
 
 async function handleSend() {
+  if (!form.mn.trim()) {
+    ElMessage.warning('请填写设备 MN')
+    return
+  }
   if (selectedCodes.value.length === 0) {
     ElMessage.warning('请至少选择一个监测因子')
     return
@@ -175,7 +197,7 @@ async function handleSend() {
   sending.value = true
   try {
     const config = buildConfig()
-    if (config.count <= 1) {
+    if (Number(config.count) <= 1) {
       await window.hj212.sendFrame(config)
       ElMessage.success('发送完成')
     } else {
@@ -218,7 +240,9 @@ async function handleStop() {
 
 onMounted(() => {
   if (window.hj212?.onLog) {
-    removeLogListener = window.hj212.onLog(entry => pushLog(entry))
+    removeLogListener = window.hj212.onLog(entry => {
+      if (props.active) pushLog(entry)
+    })
   }
 })
 

@@ -3,9 +3,19 @@
   <div v-else class="app-root">
     <SideNav v-model:active-tab="activeTab" />
     <main class="main-area">
-      <SimulatorPanel v-if="activeTab === 'water'" key="water" monitor="water" />
-      <SimulatorPanel v-else-if="activeTab === 'gas'" key="gas" monitor="gas" />
-      <ParserPanel v-else-if="activeTab === 'parse'" key="parse" />
+      <SimulatorPanel
+        v-show="activeTab === 'water'"
+        monitor="water"
+        class="tab-panel"
+        :active="activeTab === 'water'"
+      />
+      <SimulatorPanel
+        v-show="activeTab === 'gas'"
+        monitor="gas"
+        class="tab-panel"
+        :active="activeTab === 'gas'"
+      />
+      <ParserPanel v-show="activeTab === 'parse'" class="tab-panel" />
     </main>
   </div>
 </template>
@@ -40,5 +50,9 @@ function handleAccept() {
   min-width: 0;
   overflow: hidden;
   background: var(--app-bg);
+}
+
+.tab-panel {
+  height: 100%;
 }
 </style>

@@ -1,10 +1,29 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron')
 const path = require('path')
-const { buildFramePayload, sendSingleFrame, testConnection } = require('../src/core/hj212')
+
+// Windows 打包后若 cwd 不在 exe 目录，Chromium 会找不到 icudtl.dat 并在 cwd 生成 debug.log
+if (process.platform === 'win32') {
+  try {
+    process.chdir(path.dirname(process.execPath))
+  } catch (_) {}
+}
+
+const { app, BrowserWindow, ipcMain, shell } = require('electron')
+const fs = require('fs')
+
+if (process.platform === 'win32' && app.isPackaged) {
+  app.commandLine.appendSwitch('icu-data-dir', path.dirname(process.execPath))
+}
+app.commandLine.appendSwitch('disable-logging')
+const { buildFramePayload, buildBatchFramePayloads, sendSingleFrame, testConnection } = require('../src/core/hj212')
 
 const isDev = !app.isPackaged
 let mainWindow = null
 let batchCancelled = false
+
+function resolveAppIcon() {
+  const iconPath = path.join(__dirname, '../build/icon.png')
+  return fs.existsSync(iconPath) ? iconPath : undefined
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -12,6 +31,7 @@ function createWindow() {
     height: 860,
     minWidth: 960,
     minHeight: 640,
+    icon: resolveAppIcon(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -35,7 +55,21 @@ function emitLog(entry) {
 }
 
 ipcMain.handle('hj212:previewFrame', (_event, config) => {
-  return buildFramePayload(config)
+  const count = Number(config.count) || 1
+  if (count > 1) {
+    const payloads = buildBatchFramePayloads(config)
+    return {
+      batch: true,
+      payloads: payloads.map((payload, index) => ({
+        index,
+        dataTime: payload.dataTime,
+        frame: payload.frame,
+        body: payload.body,
+        cp: payload.cp
+      }))
+    }
+  }
+  return { batch: false, ...buildFramePayload(config) }
 })
 
 ipcMain.handle('hj212:sendFrame', async (_event, config) => {
@@ -72,7 +106,8 @@ ipcMain.handle('hj212:sendFrame', async (_event, config) => {
 
 ipcMain.handle('hj212:sendBatch', async (_event, config) => {
   batchCancelled = false
-  const count = config.count || 1
+  const payloads = buildBatchFramePayloads(config)
+  const count = payloads.length
   const results = []
 
   for (let i = 0; i < count; i++) {
@@ -81,9 +116,8 @@ ipcMain.handle('hj212:sendBatch', async (_event, config) => {
       break
     }
 
-    const itemConfig = { ...config, index: i }
+    const payload = payloads[i]
     try {
-      const payload = buildFramePayload(itemConfig)
       emitLog({
         type: 'send',
         time: new Date().toISOString(),
@@ -100,7 +134,7 @@ ipcMain.handle('hj212:sendBatch', async (_event, config) => {
         index: i + 1,
         total: count
       })
-      results.push({ ...result, frame: payload.frame })
+      results.push({ ...result, frame: payload.frame, dataTime: payload.dataTime })
     } catch (error) {
       emitLog({
         type: 'error',
