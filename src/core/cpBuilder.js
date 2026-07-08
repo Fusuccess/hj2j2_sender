@@ -1,23 +1,32 @@
 const { generateMinuteValue, generateStatValues, isFlowCode } = require('./randomValue')
 
-function buildCpContent({ period, dataTime, factors, customValues }) {
+function resolveOutputCode(factor, factorCodeMode) {
+  const standardCode = factor.code.toLowerCase()
+  if (factorCodeMode === 'legacy' && factor.aliasCode) {
+    return String(factor.aliasCode).trim()
+  }
+  return standardCode
+}
+
+function buildCpContent({ period, dataTime, factors, customValues, factorCodeMode = 'standard' }) {
   const segments = [`DataTime=${dataTime}`]
 
   for (const factor of factors) {
-    const code = factor.code.toLowerCase()
-    const custom = customValues[code]
+    const standardCode = factor.code.toLowerCase()
+    const outputCode = resolveOutputCode(factor, factorCodeMode)
+    const custom = customValues[standardCode]
     const dataType = factor.defaultDataType
 
     if (period === 'minute') {
       const rtd = generateMinuteValue(dataType, custom)
-      segments.push(`${code}-Rtd=${rtd},${code}-Flag=N`)
+      segments.push(`${outputCode}-Rtd=${rtd},${outputCode}-Flag=N`)
     } else {
-      const stats = generateStatValues(dataType, custom, code)
-      let part = `${code}-Min=${stats.min},${code}-Avg=${stats.avg},${code}-Max=${stats.max}`
-      if (isFlowCode(code) || factor.emissionUnit) {
-        part += `,${code}-Cou=${stats.cou}`
+      const stats = generateStatValues(dataType, custom, standardCode)
+      let part = `${outputCode}-Min=${stats.min},${outputCode}-Avg=${stats.avg},${outputCode}-Max=${stats.max}`
+      if (isFlowCode(standardCode) || factor.emissionUnit) {
+        part += `,${outputCode}-Cou=${stats.cou}`
       }
-      part += `,${code}-Flag=N`
+      part += `,${outputCode}-Flag=N`
       segments.push(part)
     }
   }
@@ -25,4 +34,4 @@ function buildCpContent({ period, dataTime, factors, customValues }) {
   return segments.join(';')
 }
 
-module.exports = { buildCpContent }
+module.exports = { buildCpContent, resolveOutputCode }

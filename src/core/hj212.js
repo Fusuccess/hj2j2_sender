@@ -49,7 +49,8 @@ function buildFramePayload(config) {
     period,
     dataTime,
     factors: config.factors || [],
-    customValues: config.customValues || {}
+    customValues: config.customValues || {},
+    factorCodeMode: config.factorCodeMode || 'standard'
   })
 
   const body = `QN=${qn};ST=${st};CN=${cn};PW=${pw};MN=${mn};Flag=${flag};CP=&&${cpContent}&&`

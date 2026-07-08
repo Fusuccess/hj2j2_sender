@@ -12,7 +12,7 @@
     </header>
 
     <div class="panel-grid">
-      <section class="panel-section config-section">
+      <aside class="config-column">
         <div class="section-card">
           <div class="section-head">
             <span class="section-icon">⚙</span>
@@ -41,9 +41,9 @@
             @stop="handleStop"
           />
         </div>
-      </section>
+      </aside>
 
-      <section class="panel-section data-section">
+      <div class="content-column">
         <div v-if="form.sendMode === 'factor'" class="section-card factor-card">
           <div class="section-head">
             <span class="section-icon">📊</span>
@@ -54,6 +54,7 @@
             :factors="currentFactors"
             :monitor="monitor"
             v-model:selected-codes="selectedCodes"
+            v-model:code-mode="form.factorCodeMode"
             :custom-values="customValues"
           />
         </div>
@@ -69,7 +70,7 @@
         <div class="section-card log-card">
           <LogPanel :logs="logs" @clear="logs = []" />
         </div>
-      </section>
+      </div>
     </div>
   </div>
 </template>
@@ -116,6 +117,7 @@ const form = reactive({
   pw: '123456',
   monitor: props.monitor,
   sendMode: 'factor',
+  factorCodeMode: 'standard',
   rawText: '',
   period: 'hour',
   count: 1,
@@ -167,7 +169,8 @@ function buildConfig() {
     intervalMs: form.intervalMs,
     timeoutMs: form.timeoutMs,
     factors,
-    customValues: { ...customValues }
+    customValues: { ...customValues },
+    factorCodeMode: form.factorCodeMode
   }
   if (form.dataTime) config.dataTime = form.dataTime
   return config
@@ -368,27 +371,28 @@ onUnmounted(() => {
 .panel-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: 400px 1fr;
-  gap: 20px;
-  padding: 20px 24px 24px;
+  grid-template-columns: minmax(280px, 300px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 24px 20px;
   overflow: hidden;
   min-height: 0;
 }
 
-.panel-section {
+.config-column {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   min-height: 0;
-  overflow: hidden;
-}
-
-.config-section {
   overflow-y: auto;
 }
 
-.data-section {
+.content-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
   min-width: 0;
+  overflow: hidden;
 }
 
 .section-card {
@@ -432,6 +436,7 @@ onUnmounted(() => {
 .factor-card :deep(.factor-selector) {
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
 .raw-card {
@@ -448,11 +453,12 @@ onUnmounted(() => {
 }
 
 .log-card {
-  height: 260px;
+  height: 220px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   padding-bottom: 12px;
+  overflow: hidden;
 }
 
 .log-card :deep(.log-panel) {
