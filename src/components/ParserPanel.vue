@@ -3,7 +3,7 @@
     <header class="page-header">
       <div class="header-main">
         <h1 class="page-title">报文解析</h1>
-        <p class="page-desc">粘贴 HJ212 原始报文，解析帧头、CP 数据区及监测因子真实含义（支持废水 ST=32 / 废气 ST=31）</p>
+        <p class="page-desc">粘贴 HJ212 原始报文，解析帧头、CP 数据区及监测因子真实含义（支持废水 ST=32 / 废气 ST=31，含旧版因子编码如 011、B01、S02）</p>
       </div>
     </header>
 
@@ -77,6 +77,27 @@
                   帧内 {{ result.crc.actual }} · 计算 {{ result.crc.expected }}
                 </span>
               </div>
+              <div v-if="result.crc.checked && result.crc.declaredLen != null" class="info-item full">
+                <span class="info-label">Body 长度</span>
+                <span class="info-value">
+                  声明 {{ result.crc.declaredLen }} 字节 · 实际截取 {{ result.crc.bodyBytes }} 字节
+                  <span
+                    v-if="result.crc.declaredLen !== result.crc.bodyBytes"
+                    class="len-mismatch"
+                  >（不一致）</span>
+                </span>
+              </div>
+            </div>
+
+            <div
+              v-if="result.crc.checked && !result.crc.valid && result.crc.reasons.length"
+              class="crc-reason-box"
+            >
+              <p class="crc-reason-title">CRC 校验失败原因</p>
+              <ul class="crc-reason-list">
+                <li v-for="(reason, index) in result.crc.reasons" :key="index">{{ reason }}</li>
+              </ul>
+              <p class="crc-reason-note">内容解析不依赖 CRC，上述问题不影响因子与帧头展示，但整帧完整性无法保证。</p>
             </div>
           </div>
 
@@ -111,8 +132,14 @@
             <el-empty v-if="result.factors.length === 0" description="未解析到监测因子" />
 
             <el-table v-else :data="flatFactorRows" border stripe size="small" max-height="420">
-              <el-table-column prop="code" label="编码" width="88" />
-              <el-table-column prop="name" label="名称" min-width="120" show-overflow-tooltip />
+              <el-table-column prop="originalCode" label="报文编码" width="88" />
+              <el-table-column label="标准编码" width="96">
+                <template #default="{ row }">
+                  <span v-if="row.legacy" class="mono">{{ row.code }}</span>
+                  <span v-else class="text-muted">-</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="name" label="名称" min-width="110" show-overflow-tooltip />
               <el-table-column prop="monitorType" label="类型" width="64" />
               <el-table-column prop="statLabel" label="数据项" width="88" />
               <el-table-column label="值" min-width="100">
@@ -123,9 +150,10 @@
                 </template>
               </el-table-column>
               <el-table-column prop="unit" label="单位" width="88" />
-              <el-table-column label="状态" width="72">
+              <el-table-column label="状态" width="88">
                 <template #default="{ row }">
-                  <el-tag v-if="!row.known" type="warning" size="small">未知</el-tag>
+                  <el-tag v-if="row.legacy && row.known" type="info" size="small">旧版</el-tag>
+                  <el-tag v-else-if="!row.known" type="warning" size="small">未知</el-tag>
                   <el-tag v-else type="success" size="small" effect="plain">已识别</el-tag>
                 </template>
               </el-table-column>
@@ -166,6 +194,8 @@ const flatFactorRows = computed(() => {
     for (const dv of factor.displayValues) {
       rows.push({
         code: factor.code,
+        originalCode: factor.originalCode || factor.code,
+        legacy: factor.legacy,
         name: factor.name,
         monitorType: factor.monitorType,
         unit: factor.unit,
@@ -384,9 +414,54 @@ async function handlePaste() {
   font-weight: 600;
 }
 
+.mono {
+  font-family: 'Menlo', 'Consolas', monospace;
+  font-size: 12px;
+}
+
+.text-muted {
+  color: var(--app-text-muted);
+}
+
 .ack-empty {
   margin: 0;
   font-size: 13px;
   color: var(--app-text-muted);
+}
+
+.len-mismatch {
+  margin-left: 4px;
+  color: #ef4444;
+  font-size: 12px;
+}
+
+.crc-reason-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.crc-reason-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.crc-reason-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: #991b1b;
+  line-height: 1.6;
+}
+
+.crc-reason-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #b45309;
+  line-height: 1.5;
 }
 </style>

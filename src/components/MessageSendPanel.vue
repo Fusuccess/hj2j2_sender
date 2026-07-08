@@ -1,21 +1,47 @@
 <template>
   <div class="message-send">
     <div class="block">
-      <div class="block-label">报文周期</div>
-      <div class="period-cards">
+      <div class="block-label">发送模式</div>
+      <div class="mode-cards">
         <button
-          v-for="item in periodOptions"
-          :key="item.value"
           type="button"
-          class="period-card"
-          :class="{ active: model.period === item.value }"
-          @click="model.period = item.value"
+          class="mode-card"
+          :class="{ active: model.sendMode === 'factor' }"
+          @click="model.sendMode = 'factor'"
         >
-          <span class="period-name">{{ item.name }}</span>
-          <span class="period-cn">CN={{ item.cn }}</span>
+          <span class="mode-name">因子组帧</span>
+          <span class="mode-desc">勾选因子自动生成报文</span>
+        </button>
+        <button
+          type="button"
+          class="mode-card"
+          :class="{ active: model.sendMode === 'raw' }"
+          @click="model.sendMode = 'raw'"
+        >
+          <span class="mode-name">原文推送</span>
+          <span class="mode-desc">填写报文原文直接发送</span>
         </button>
       </div>
     </div>
+
+    <template v-if="model.sendMode === 'factor'">
+      <div class="block divider">
+        <div class="block-label">报文周期</div>
+        <div class="period-cards">
+          <button
+            v-for="item in periodOptions"
+            :key="item.value"
+            type="button"
+            class="period-card"
+            :class="{ active: model.period === item.value }"
+            @click="model.period = item.value"
+          >
+            <span class="period-name">{{ item.name }}</span>
+            <span class="period-cn">CN={{ item.cn }}</span>
+          </button>
+        </div>
+      </div>
+    </template>
 
     <div class="block divider">
       <div class="block-label">发送参数</div>
@@ -53,7 +79,7 @@
             style="width: 100%"
           />
         </div>
-        <div class="field-item">
+        <div v-if="model.sendMode === 'factor'" class="field-item">
           <div class="field-label-row">
             <label>DataTime</label>
             <el-tooltip placement="top" effect="light" :show-after="200" popper-class="datatime-tooltip-popper">
@@ -304,6 +330,9 @@ const batchExampleText = computed(() => {
 })
 
 const batchCountHint = computed(() => {
+  if (props.model.sendMode === 'raw') {
+    return `共 ${props.model.count} 条：单条原文时将重复发送；多条原文按顺序发送`
+  }
   return `共 ${props.model.count} 条：DataTime 依次递增（${batchStepText.value} / 条），不会相同`
 })
 </script>
@@ -378,6 +407,53 @@ const batchCountHint = computed(() => {
 
 .period-card.active .period-cn {
   color: var(--accent);
+}
+
+.mode-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 10px;
+  background: var(--period-card-bg);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.mode-card:hover {
+  border-color: var(--card-hover-border);
+  background: var(--app-surface);
+}
+
+.mode-card.active {
+  border-color: var(--accent);
+  background: var(--period-card-active-bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.mode-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--app-text-secondary);
+}
+
+.mode-card.active .mode-name {
+  color: var(--accent-hover);
+}
+
+.mode-desc {
+  font-size: 12px;
+  color: var(--app-text-muted);
 }
 
 .field-list {

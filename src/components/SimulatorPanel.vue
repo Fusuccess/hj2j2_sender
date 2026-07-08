@@ -35,7 +35,7 @@
             :model="form"
             :monitor="monitor"
             :sending="sending"
-            :can-send="selectedCodes.length > 0"
+            :can-send="canSend"
             @preview="handlePreview"
             @send="handleSend"
             @stop="handleStop"
@@ -44,7 +44,7 @@
       </section>
 
       <section class="panel-section data-section">
-        <div class="section-card factor-card">
+        <div v-if="form.sendMode === 'factor'" class="section-card factor-card">
           <div class="section-head">
             <span class="section-icon">📊</span>
             <span>监测因子</span>
@@ -56,6 +56,14 @@
             v-model:selected-codes="selectedCodes"
             :custom-values="customValues"
           />
+        </div>
+
+        <div v-else class="section-card raw-card">
+          <div class="section-head">
+            <span class="section-icon">📝</span>
+            <span>报文原文</span>
+          </div>
+          <RawFramePanel v-model="form.rawText" />
         </div>
 
         <div class="section-card log-card">
@@ -72,6 +80,7 @@ import { ElMessage } from 'element-plus'
 import ConnectionForm from './ConnectionForm.vue'
 import MessageSendPanel from './MessageSendPanel.vue'
 import FactorSelector from './FactorSelector.vue'
+import RawFramePanel from './RawFramePanel.vue'
 import LogPanel from './LogPanel.vue'
 import factorData from '../data/factors.json'
 
@@ -106,6 +115,8 @@ const form = reactive({
   mn: '',
   pw: '123456',
   monitor: props.monitor,
+  sendMode: 'factor',
+  rawText: '',
   period: 'hour',
   count: 1,
   intervalMs: 1000,
@@ -124,6 +135,20 @@ let removeLogListener = null
 const currentFactors = computed(() =>
   props.monitor === 'gas' ? factorData.gas : factorData.water
 )
+
+const canSend = computed(() =>
+  form.sendMode === 'raw' ? form.rawText.trim().length > 0 : selectedCodes.value.length > 0
+)
+
+function buildConnectionConfig() {
+  return {
+    host: form.host,
+    port: form.port,
+    timeoutMs: form.timeoutMs,
+    intervalMs: form.intervalMs,
+    count: form.count
+  }
+}
 
 function buildConfig() {
   const factorMap = new Map(currentFactors.value.map(f => [f.code, f]))
@@ -148,11 +173,43 @@ function buildConfig() {
   return config
 }
 
+function buildRawConfig() {
+  return {
+    ...buildConnectionConfig(),
+    sendMode: 'raw',
+    rawText: form.rawText
+  }
+}
+
 function pushLog(entry) {
   logs.value.push(entry)
 }
 
 async function handlePreview() {
+  if (form.sendMode === 'raw') {
+    if (!form.rawText.trim()) {
+      ElMessage.warning('请填写报文原文')
+      return
+    }
+    try {
+      const config = buildRawConfig()
+      const result = await window.hj212.previewRawFrame(config)
+      for (const item of result.payloads) {
+        pushLog({
+          type: 'preview',
+          time: new Date().toISOString(),
+          frame: item.frame.trim(),
+          index: item.index + 1,
+          total: result.payloads.length
+        })
+      }
+      ElMessage.success(`已预览 ${result.payloads.length} 条报文`)
+    } catch (error) {
+      ElMessage.error(error.message || '预览失败')
+    }
+    return
+  }
+
   if (!form.mn.trim()) {
     ElMessage.warning('请填写设备 MN')
     return
@@ -186,6 +243,25 @@ async function handlePreview() {
 }
 
 async function handleSend() {
+  if (form.sendMode === 'raw') {
+    if (!form.rawText.trim()) {
+      ElMessage.warning('请填写报文原文')
+      return
+    }
+    sending.value = true
+    try {
+      const config = buildRawConfig()
+      const result = await window.hj212.sendRawBatch(config)
+      const ok = result.results.filter(r => r.success).length
+      ElMessage.success(`发送完成：成功 ${ok}/${result.results.length}`)
+    } catch (error) {
+      ElMessage.error(error.message || '发送失败')
+    } finally {
+      sending.value = false
+    }
+    return
+  }
+
   if (!form.mn.trim()) {
     ElMessage.warning('请填写设备 MN')
     return
@@ -354,6 +430,19 @@ onUnmounted(() => {
 }
 
 .factor-card :deep(.factor-selector) {
+  flex: 1;
+  min-height: 0;
+}
+
+.raw-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.raw-card :deep(.raw-frame-panel) {
   flex: 1;
   min-height: 0;
 }

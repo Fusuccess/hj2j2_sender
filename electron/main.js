@@ -14,7 +14,7 @@ if (process.platform === 'win32' && app.isPackaged) {
   app.commandLine.appendSwitch('icu-data-dir', path.dirname(process.execPath))
 }
 app.commandLine.appendSwitch('disable-logging')
-const { buildFramePayload, buildBatchFramePayloads, sendSingleFrame, testConnection } = require('../src/core/hj212')
+const { buildFramePayload, buildBatchFramePayloads, buildRawBatchPayloads, sendSingleFrame, testConnection } = require('../src/core/hj212')
 
 const isDev = !app.isPackaged
 let mainWindow = null
@@ -70,6 +70,67 @@ ipcMain.handle('hj212:previewFrame', (_event, config) => {
     }
   }
   return { batch: false, ...buildFramePayload(config) }
+})
+
+ipcMain.handle('hj212:previewRawFrame', (_event, config) => {
+  const payloads = buildRawBatchPayloads(config)
+  return {
+    payloads: payloads.map((payload, index) => ({
+      index,
+      frame: payload.frame,
+      body: payload.body
+    }))
+  }
+})
+
+ipcMain.handle('hj212:sendRawBatch', async (_event, config) => {
+  batchCancelled = false
+  const payloads = buildRawBatchPayloads(config)
+  const count = payloads.length
+  const results = []
+
+  for (let i = 0; i < count; i++) {
+    if (batchCancelled) {
+      emitLog({ type: 'info', time: new Date().toISOString(), message: '批量发送已取消' })
+      break
+    }
+
+    const payload = payloads[i]
+    try {
+      emitLog({
+        type: 'send',
+        time: new Date().toISOString(),
+        frame: payload.frame,
+        index: i + 1,
+        total: count
+      })
+      const result = await sendSingleFrame(payload.frame, config)
+      emitLog({
+        type: result.success ? 'ack' : 'error',
+        time: new Date().toISOString(),
+        ack: result.ack,
+        error: result.error,
+        index: i + 1,
+        total: count
+      })
+      results.push({ ...result, frame: payload.frame })
+    } catch (error) {
+      emitLog({
+        type: 'error',
+        time: new Date().toISOString(),
+        error: error.message,
+        index: i + 1,
+        total: count
+      })
+      results.push({ success: false, error: error.message })
+    }
+
+    if (i < count - 1 && config.intervalMs > 0) {
+      await sleep(config.intervalMs)
+    }
+  }
+
+  return { results, cancelled: batchCancelled }
 })
 
 ipcMain.handle('hj212:sendFrame', async (_event, config) => {

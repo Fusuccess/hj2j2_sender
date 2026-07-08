@@ -136,6 +136,70 @@ function buildBatchFramePayloads(config) {
   return payloads
 }
 
+function extractBodyFromFrame(frame) {
+  const raw = String(frame || '').trim().replace(/\r\n$|\n$/, '')
+  if (!raw.startsWith('##')) {
+    return raw
+  }
+  if (raw.length < 10) {
+    throw new Error('HJ212 帧格式错误：长度不足')
+  }
+  const len = Number(raw.substring(2, 6))
+  if (Number.isNaN(len)) {
+    throw new Error('HJ212 帧格式错误：长度字段无效')
+  }
+  const bodyEnd = 6 + len
+  if (raw.length < bodyEnd) {
+    throw new Error('HJ212 帧长度不足')
+  }
+  return raw.substring(6, bodyEnd)
+}
+
+function normalizeRawFrame(raw) {
+  const text = String(raw || '').trim().replace(/\r\n$|\n$/, '')
+  if (!text) {
+    throw new Error('报文不能为空')
+  }
+
+  if (text.startsWith('##')) {
+    const frame = text.endsWith('\r\n') ? text : `${text}\r\n`
+    return { frame, body: extractBodyFromFrame(frame) }
+  }
+
+  const body = text
+  const frame = buildFrame(body)
+  return { frame, body }
+}
+
+function splitRawFrames(text) {
+  const trimmed = String(text || '').trim()
+  if (!trimmed) {
+    throw new Error('请填写报文原文')
+  }
+
+  if (trimmed.includes('##')) {
+    const parts = trimmed.split(/(?=##)/).map(part => part.trim()).filter(Boolean)
+    return parts.map(normalizeRawFrame)
+  }
+
+  return trimmed
+    .split(/\n\s*\n/)
+    .map(part => part.trim())
+    .filter(Boolean)
+    .map(normalizeRawFrame)
+}
+
+function buildRawBatchPayloads(config) {
+  const payloads = splitRawFrames(config.rawText)
+  const count = Number(config.count) || 1
+
+  if (payloads.length === 1 && count > 1) {
+    return Array.from({ length: count }, () => ({ ...payloads[0] }))
+  }
+
+  return payloads
+}
+
 function parseDateTime(value) {
   const text = String(value)
   if (!/^\d{14}$/.test(text)) {
@@ -261,6 +325,9 @@ function sendSingleFrame(frame, options) {
 module.exports = {
   buildFramePayload,
   buildBatchFramePayloads,
+  buildRawBatchPayloads,
+  normalizeRawFrame,
+  splitRawFrames,
   buildFrame,
   buildBody: buildFramePayload,
   crc16Hex,
