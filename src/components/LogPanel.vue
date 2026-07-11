@@ -15,6 +15,8 @@
         <div class="meta">
           <span class="time">{{ formatTime(item.time) }}</span>
           <el-tag size="small" :type="tagType(item.type)">{{ typeLabel(item.type) }}</el-tag>
+          <span v-if="item.mn" class="mn-tag">{{ item.mn }}</span>
+          <span v-if="item.round" class="round-tag">第{{ item.round }}轮</span>
           <span v-if="item.index" class="index">{{ item.index }}/{{ item.total }}</span>
         </div>
         <pre v-if="item.frame" class="content">{{ item.frame }}</pre>
@@ -42,21 +44,26 @@ function formatTime(iso) {
 }
 
 function typeLabel(type) {
-  const map = { send: '发送', ack: 'ACK', error: '错误', info: '信息', preview: '预览', test: '连接测试' }
+  const map = { send: '发送', ack: 'ACK', error: '错误', info: '信息', preview: '预览', test: '连接测试', latency: '延迟模拟' }
   return map[type] || type
 }
 
 function tagType(type) {
-  const map = { send: 'info', ack: 'success', error: 'danger', info: 'warning', preview: '', test: 'success' }
+  const map = { send: 'info', ack: 'success', error: 'danger', info: 'warning', preview: '', test: 'success', latency: 'warning' }
   return map[type] || 'info'
 }
 
-watch(() => props.logs.length, async () => {
-  await nextTick()
-  if (logsRef.value) {
-    logsRef.value.scrollTop = logsRef.value.scrollHeight
+watch(
+  () => props.logs.length,
+  () => {
+    requestAnimationFrame(async () => {
+      await nextTick()
+      if (logsRef.value) {
+        logsRef.value.scrollTop = logsRef.value.scrollHeight
+      }
+    })
   }
-})
+)
 </script>
 
 <style scoped>
@@ -96,6 +103,7 @@ watch(() => props.logs.length, async () => {
 .log-item.error { border-left-color: #f56c6c; }
 .log-item.preview { border-left-color: #e6a23c; }
 .log-item.test { border-left-color: #67c23a; }
+.log-item.latency { border-left-color: #e6a23c; }
 .meta {
   display: flex;
   align-items: center;
@@ -104,6 +112,15 @@ watch(() => props.logs.length, async () => {
 }
 .time { color: var(--log-meta); font-size: 12px; }
 .index { color: var(--log-meta); font-size: 12px; }
+.mn-tag {
+  font-size: 11px;
+  color: var(--accent);
+  font-family: 'Menlo', 'Consolas', monospace;
+}
+.round-tag {
+  font-size: 11px;
+  color: var(--log-meta);
+}
 .content {
   margin: 0;
   white-space: pre-wrap;

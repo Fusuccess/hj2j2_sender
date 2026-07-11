@@ -270,32 +270,214 @@ function testConnection(options) {
   })
 }
 
-function sendSingleFrame(frame, options) {
+function sleep(ms, signal) {
+  if (!ms || ms <= 0) return Promise.resolve()
+  if (signal?.aborted) return Promise.reject(createCancelledError())
   return new Promise((resolve, reject) => {
-    const socket = new net.Socket()
+    const timer = setTimeout(resolve, ms)
+    if (!signal) return
+    signal.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(timer)
+        reject(createCancelledError())
+      },
+      { once: true }
+    )
+  })
+}
+
+const activeSockets = new Set()
+
+function createCancelledError() {
+  const error = new Error('CANCELLED')
+  error.code = 'CANCELLED'
+  return error
+}
+
+function isCancelledError(error) {
+  return error?.code === 'CANCELLED' || error?.message === 'CANCELLED'
+}
+
+function trackSocket(socket) {
+  activeSockets.add(socket)
+  const untrack = () => activeSockets.delete(socket)
+  socket.once('close', untrack)
+  socket.once('error', untrack)
+  return socket
+}
+
+function abortAllActiveSends() {
+  for (const socket of activeSockets) {
+    try {
+      socket.destroy()
+    } catch (_) {}
+  }
+  activeSockets.clear()
+}
+
+function getLatencyOptions(options) {
+  return {
+    enabled: !!options.simulateLatency,
+    ms: Math.max(0, Number(options.latencyMs) || 0),
+    mode: options.latencyMode === 'slowTransmit' ? 'slowTransmit' : 'beforeSend'
+  }
+}
+
+function writeBufferSlowly(socket, buffer, totalMs, signal) {
+  return new Promise((resolve, reject) => {
+    const len = buffer.length
+    if (len === 0) {
+      resolve()
+      return
+    }
+
+    const chunkSize = 48
+    const chunkCount = Math.ceil(len / chunkSize)
+    const delayMs = chunkCount > 1 ? Math.max(1, totalMs / chunkCount) : 0
+    let offset = 0
+    let delayTimer = null
+
+    const cleanupAbort = signal
+      ? (() => {
+          const onAbort = () => {
+            if (delayTimer) clearTimeout(delayTimer)
+            reject(createCancelledError())
+          }
+          if (signal.aborted) {
+            onAbort()
+            return () => {}
+          }
+          signal.addEventListener('abort', onAbort, { once: true })
+          return () => signal.removeEventListener('abort', onAbort)
+        })()
+      : () => {}
+
+    const writeNext = () => {
+      if (signal?.aborted) {
+        cleanupAbort()
+        reject(createCancelledError())
+        return
+      }
+      if (offset >= len) {
+        cleanupAbort()
+        resolve()
+        return
+      }
+      const end = Math.min(offset + chunkSize, len)
+      const chunk = buffer.subarray(offset, end)
+      socket.write(chunk, err => {
+        if (err) {
+          cleanupAbort()
+          reject(err)
+          return
+        }
+        offset = end
+        if (offset < len && delayMs > 0) {
+          delayTimer = setTimeout(writeNext, delayMs)
+        } else {
+          writeNext()
+        }
+      })
+    }
+
+    writeNext()
+  })
+}
+
+function sendSingleFrame(frame, options, extra = {}) {
+  const { signal } = extra
+  const latency = getLatencyOptions(options)
+
+  const run = async () => {
+    if (signal?.aborted) throw createCancelledError()
+    if (latency.enabled && latency.mode === 'beforeSend' && latency.ms > 0) {
+      await sleep(latency.ms, signal)
+    }
+    if (signal?.aborted) throw createCancelledError()
+    return sendSingleFrameCore(frame, options, latency, signal)
+  }
+
+  return run()
+}
+
+function sendSingleFrameCore(frame, options, latency, signal) {
+  return new Promise((resolve, reject) => {
+    const socket = trackSocket(new net.Socket())
     let ackBuffer = ''
     let settled = false
     const timeoutMs = options.timeoutMs || 5000
 
+    const settle = result => {
+      if (settled) return
+      settled = true
+      cleanupAbort()
+      resolve(result)
+    }
+
+    const fail = error => {
+      if (settled) return
+      settled = true
+      cleanupAbort()
+      if (isCancelledError(error)) {
+        settle({ success: false, error: '发送已取消', cancelled: true })
+        return
+      }
+      reject(error)
+    }
+
+    const settleCancelled = () => {
+      settle({ success: false, error: '发送已取消', cancelled: true })
+    }
+
+    const cleanupAbort = signal
+      ? (() => {
+          const onAbort = () => {
+            try {
+              socket.destroy()
+            } catch (_) {}
+            settleCancelled()
+          }
+          if (signal.aborted) {
+            onAbort()
+            return () => {}
+          }
+          signal.addEventListener('abort', onAbort, { once: true })
+          return () => signal.removeEventListener('abort', onAbort)
+        })()
+      : () => {}
+
     socket.setTimeout(timeoutMs)
     socket.connect(options.port, options.host, () => {
+      if (signal?.aborted) {
+        try {
+          socket.destroy()
+        } catch (_) {}
+        settleCancelled()
+        return
+      }
+      if (latency.enabled && latency.mode === 'slowTransmit' && latency.ms > 0) {
+        const buffer = Buffer.from(frame, 'ascii')
+        writeBufferSlowly(socket, buffer, latency.ms, signal).catch(error => {
+          if (!settled) fail(error)
+        })
+        return
+      }
       socket.write(frame, 'ascii')
     })
 
     socket.on('data', chunk => {
       ackBuffer += chunk.toString('ascii')
       if (ackBuffer.includes('\n') || ackBuffer.includes('&&')) {
-        settled = true
+        settle({ success: true, ack: ackBuffer.trim() })
         socket.end()
-        resolve({ success: true, ack: ackBuffer.trim() })
       }
     })
 
     socket.on('timeout', () => {
       if (!settled) {
-        settled = true
         socket.destroy()
-        resolve({
+        settle({
           success: ackBuffer.length > 0,
           ack: ackBuffer.trim() || null,
           error: ackBuffer.length > 0 ? null : '等待 ACK 超时'
@@ -304,16 +486,16 @@ function sendSingleFrame(frame, options) {
     })
 
     socket.on('error', error => {
-      if (!settled) {
-        settled = true
-        reject(error)
-      }
+      if (!settled) fail(error)
     })
 
     socket.on('close', () => {
       if (!settled) {
-        settled = true
-        resolve({
+        if (signal?.aborted) {
+          settleCancelled()
+          return
+        }
+        settle({
           success: ackBuffer.length > 0,
           ack: ackBuffer.trim() || null,
           error: ackBuffer.length > 0 ? null : '连接关闭，未收到 ACK'
@@ -334,6 +516,10 @@ module.exports = {
   crc16Hex,
   sendSingleFrame,
   testConnection,
+  sleep,
+  abortAllActiveSends,
+  isCancelledError,
+  getLatencyOptions,
   buildQn,
   buildDataTime,
   formatDate,

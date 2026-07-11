@@ -22,6 +22,7 @@
             :model="form"
             :testing="testing"
             :test-status="testStatus"
+            :hide-mn="form.sendMode === 'concurrent'"
             @test="handleTestConnection"
           />
         </div>
@@ -43,8 +44,32 @@
         </div>
       </aside>
 
-      <div class="content-column">
-        <div v-if="form.sendMode === 'factor'" class="section-card factor-card">
+      <div class="content-column" :class="{ 'concurrent-layout': form.sendMode === 'concurrent' }">
+        <template v-if="form.sendMode === 'concurrent'">
+          <div class="section-card concurrent-mn-card">
+            <div class="section-head">
+              <span class="section-icon">🔀</span>
+              <span>MN 列表</span>
+            </div>
+            <ConcurrentMnPanel v-model:list="form.concurrentMnList" :monitor="monitor" />
+          </div>
+          <div class="section-card factor-card">
+            <div class="section-head">
+              <span class="section-icon">📊</span>
+              <span>监测因子（统一）</span>
+              <span class="section-extra">{{ selectedCodes.length }} 项已选</span>
+            </div>
+            <FactorSelector
+              :factors="currentFactors"
+              :monitor="monitor"
+              v-model:selected-codes="selectedCodes"
+              v-model:code-mode="form.factorCodeMode"
+              :custom-values="customValues"
+            />
+          </div>
+        </template>
+
+        <div v-else-if="form.sendMode === 'factor'" class="section-card factor-card">
           <div class="section-head">
             <span class="section-icon">📊</span>
             <span>监测因子</span>
@@ -81,6 +106,7 @@ import { ElMessage } from 'element-plus'
 import ConnectionForm from './ConnectionForm.vue'
 import MessageSendPanel from './MessageSendPanel.vue'
 import FactorSelector from './FactorSelector.vue'
+import ConcurrentMnPanel from './ConcurrentMnPanel.vue'
 import RawFramePanel from './RawFramePanel.vue'
 import LogPanel from './LogPanel.vue'
 import factorData from '../data/factors.json'
@@ -123,6 +149,15 @@ const form = reactive({
   count: 1,
   intervalMs: 1000,
   timeoutMs: 5000,
+  simulateLatency: false,
+  latencyMs: 1000,
+  latencyMode: 'beforeSend',
+  concurrentMnList: [
+    { id: 'default-1', enabled: true, mn: '', period: 'hour' }
+  ],
+  concurrentRunMode: 'count',
+  concurrentRoundCount: 10,
+  concurrentDurationSec: 60,
   dataTime: ''
 })
 
@@ -132,15 +167,28 @@ const logs = ref([])
 const sending = ref(false)
 const testing = ref(false)
 const testStatus = ref('')
+const MAX_LOGS = 400
+const LOG_FLUSH_MS = 120
 let removeLogListener = null
+let logQueue = []
+let logFlushTimer = null
 
 const currentFactors = computed(() =>
   props.monitor === 'gas' ? factorData.gas : factorData.water
 )
 
-const canSend = computed(() =>
-  form.sendMode === 'raw' ? form.rawText.trim().length > 0 : selectedCodes.value.length > 0
-)
+const canSend = computed(() => {
+  if (form.sendMode === 'raw') {
+    return form.rawText.trim().length > 0
+  }
+  if (form.sendMode === 'concurrent') {
+    const enabledMn = form.concurrentMnList.some(
+      item => item.enabled && String(item.mn || '').trim()
+    )
+    return enabledMn && selectedCodes.value.length > 0
+  }
+  return selectedCodes.value.length > 0
+})
 
 function buildConnectionConfig() {
   return {
@@ -148,15 +196,20 @@ function buildConnectionConfig() {
     port: form.port,
     timeoutMs: form.timeoutMs,
     intervalMs: form.intervalMs,
-    count: form.count
+    count: form.count,
+    simulateLatency: form.simulateLatency,
+    latencyMs: form.latencyMs,
+    latencyMode: form.latencyMode
   }
 }
 
-function buildConfig() {
+function buildFactorsConfig() {
   const factorMap = new Map(currentFactors.value.map(f => [f.code, f]))
-  const factors = selectedCodes.value
-    .map(code => factorMap.get(code))
-    .filter(Boolean)
+  return selectedCodes.value.map(code => factorMap.get(code)).filter(Boolean)
+}
+
+function buildConfig() {
+  const factors = buildFactorsConfig()
 
   const config = {
     host: form.host,
@@ -170,10 +223,28 @@ function buildConfig() {
     timeoutMs: form.timeoutMs,
     factors,
     customValues: { ...customValues },
-    factorCodeMode: form.factorCodeMode
+    factorCodeMode: form.factorCodeMode,
+    simulateLatency: form.simulateLatency,
+    latencyMs: form.latencyMs,
+    latencyMode: form.latencyMode
   }
   if (form.dataTime) config.dataTime = form.dataTime
   return config
+}
+
+function buildConcurrentConfig() {
+  return {
+    ...buildConnectionConfig(),
+    pw: form.pw,
+    monitor: props.monitor,
+    factors: buildFactorsConfig(),
+    customValues: { ...customValues },
+    factorCodeMode: form.factorCodeMode,
+    concurrentMnList: form.concurrentMnList.map(item => ({ ...item })),
+    concurrentRunMode: form.concurrentRunMode,
+    concurrentRoundCount: form.concurrentRoundCount,
+    concurrentDurationSec: form.concurrentDurationSec
+  }
 }
 
 function buildRawConfig() {
@@ -184,11 +255,58 @@ function buildRawConfig() {
   }
 }
 
+function trimLogs() {
+  if (logs.value.length > MAX_LOGS) {
+    logs.value.splice(0, logs.value.length - MAX_LOGS)
+  }
+}
+
+function flushLogQueue() {
+  logFlushTimer = null
+  if (logQueue.length === 0) return
+  const batch = logQueue.splice(0)
+  logs.value.push(...batch)
+  trimLogs()
+}
+
 function pushLog(entry) {
-  logs.value.push(entry)
+  logQueue.push(entry)
+  if (!logFlushTimer) {
+    logFlushTimer = setTimeout(flushLogQueue, LOG_FLUSH_MS)
+  }
+}
+
+function pushLogsImmediate(entries) {
+  logs.value.push(...entries)
+  trimLogs()
 }
 
 async function handlePreview() {
+  if (form.sendMode === 'concurrent') {
+    if (!canSend.value) {
+      ElMessage.warning('请配置 MN 列表并选择监测因子')
+      return
+    }
+    try {
+      const config = buildConcurrentConfig()
+      const result = await window.hj212.previewConcurrent(config)
+      for (const item of result.payloads) {
+        pushLog({
+          type: 'preview',
+          time: new Date().toISOString(),
+          frame: item.frame.trim(),
+          mn: item.mn,
+          index: item.index + 1,
+          total: result.payloads.length
+        })
+      }
+      ElMessage.success(`已预览第 1 轮 ${result.payloads.length} 个 MN 报文`)
+    } catch (error) {
+      ElMessage.error(error.message || '预览失败')
+    }
+    return
+  }
+
   if (form.sendMode === 'raw') {
     if (!form.rawText.trim()) {
       ElMessage.warning('请填写报文原文')
@@ -246,6 +364,31 @@ async function handlePreview() {
 }
 
 async function handleSend() {
+  if (form.sendMode === 'concurrent') {
+    if (!canSend.value) {
+      ElMessage.warning('请配置 MN 列表并选择监测因子')
+      return
+    }
+    sending.value = true
+    try {
+      const config = buildConcurrentConfig()
+      const result = await window.hj212.sendConcurrent(config)
+      const stats = result.stats || {
+        success: result.results.filter(r => r.success).length,
+        total: result.results.length
+      }
+      ElMessage.success(
+        `并发发送完成：成功 ${stats.success}/${stats.total}，共 ${result.rounds} 轮` +
+          (result.cancelled ? '（已停止）' : '')
+      )
+    } catch (error) {
+      ElMessage.error(error.message || '发送失败')
+    } finally {
+      sending.value = false
+    }
+    return
+  }
+
   if (form.sendMode === 'raw') {
     if (!form.rawText.trim()) {
       ElMessage.warning('请填写报文原文')
@@ -317,16 +460,29 @@ async function handleStop() {
   ElMessage.info('已请求停止发送')
 }
 
+function handlePageExit() {
+  if (sending.value && window.hj212?.cancelSend) {
+    window.hj212.cancelSend()
+  }
+}
+
 onMounted(() => {
   if (window.hj212?.onLog) {
     removeLogListener = window.hj212.onLog(entry => {
       if (props.active) pushLog(entry)
     })
   }
+  window.addEventListener('beforeunload', handlePageExit)
 })
 
 onUnmounted(() => {
+  window.removeEventListener('beforeunload', handlePageExit)
+  handlePageExit()
   if (removeLogListener) removeLogListener()
+  if (logFlushTimer) {
+    clearTimeout(logFlushTimer)
+    flushLogQueue()
+  }
 })
 </script>
 
@@ -423,6 +579,19 @@ onUnmounted(() => {
   font-size: 12px;
   font-weight: 400;
   color: var(--app-text-muted);
+}
+
+.concurrent-mn-card {
+  flex-shrink: 0;
+}
+
+.concurrent-layout {
+  overflow-y: auto;
+}
+
+.concurrent-layout .factor-card {
+  flex: 1;
+  min-height: 280px;
 }
 
 .factor-card {

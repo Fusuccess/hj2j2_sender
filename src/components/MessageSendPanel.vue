@@ -21,6 +21,15 @@
           <span class="mode-name">原文推送</span>
           <span class="mode-desc">填写报文原文直接发送</span>
         </button>
+        <button
+          type="button"
+          class="mode-card"
+          :class="{ active: model.sendMode === 'concurrent' }"
+          @click="model.sendMode = 'concurrent'"
+        >
+          <span class="mode-name">模拟并发</span>
+          <span class="mode-desc">多 MN 同时发送测稳定性</span>
+        </button>
       </div>
     </div>
 
@@ -46,6 +55,51 @@
     <div class="block divider">
       <div class="block-label">发送参数</div>
       <div class="field-list">
+        <template v-if="model.sendMode === 'concurrent'">
+          <div class="field-item">
+            <label>模拟方式</label>
+            <el-radio-group v-model="model.concurrentRunMode" size="small" class="run-mode-group">
+              <el-radio-button label="count">按次数</el-radio-button>
+              <el-radio-button label="duration">按持续时间</el-radio-button>
+            </el-radio-group>
+          </div>
+          <div v-if="model.concurrentRunMode === 'count'" class="field-item">
+            <label>发送轮次</label>
+            <el-input-number
+              v-model="model.concurrentRoundCount"
+              :min="1"
+              :max="99999"
+              controls-position="right"
+              style="width: 100%"
+            />
+            <p class="field-hint">每轮所有已启用 MN 同时发送 1 次</p>
+          </div>
+          <div v-else class="field-item">
+            <label>持续时长 (秒)</label>
+            <el-input-number
+              v-model="model.concurrentDurationSec"
+              :min="1"
+              :max="86400"
+              :step="10"
+              controls-position="right"
+              style="width: 100%"
+            />
+            <p class="field-hint">在指定时间内循环并发发送，直到到时或手动停止</p>
+          </div>
+          <div class="field-item">
+            <label>轮次间隔 (ms)</label>
+            <el-input-number
+              v-model="model.intervalMs"
+              :min="0"
+              :max="600000"
+              :step="100"
+              controls-position="right"
+              style="width: 100%"
+            />
+            <p class="field-hint">每轮并发发送完成后的等待时间</p>
+          </div>
+        </template>
+        <template v-else>
         <div class="field-item">
           <label>发送条数</label>
           <el-input-number
@@ -68,8 +122,36 @@
             style="width: 100%"
           />
         </div>
+        </template>
         <div class="field-item">
-          <label>ACK 超时 (ms)</label>
+          <div class="field-label-row">
+            <label>ACK 超时 (ms)</label>
+            <el-tooltip placement="top" effect="light" :show-after="200" popper-class="datatime-tooltip-popper">
+              <template #content>
+                <div class="datatime-tip">
+                  <p><strong>作用</strong></p>
+                  <p>报文经 TCP 发出后，等待目标服务器返回 HJ212 应答（ACK）的最长时间。</p>
+
+                  <p class="tip-divider"><strong>超时后会发生什么</strong></p>
+                  <ul class="batch-rule-list">
+                    <li>若在时限内<strong>未收到任何应答</strong>，本条发送记为失败，日志显示「等待 ACK 超时」</li>
+                    <li>若已收到部分/完整应答，则按实际内容判定成功或失败</li>
+                  </ul>
+
+                  <p class="tip-divider"><strong>如何设置</strong></p>
+                  <p class="tip-note">默认 <code>5000</code> ms，适用于本地或低延迟环境。</p>
+                  <ul class="batch-rule-list">
+                    <li>服务端处理较慢时，适当增大（如 10000～30000）</li>
+                    <li>开启「模拟网络延迟」或「慢速传输」时，建议 ≥ 延迟时间 + 3000 ms</li>
+                    <li>批量发送间隔与 ACK 超时无关，仅控制两条报文之间的等待</li>
+                  </ul>
+
+                  <p class="tip-example">例：慢速传输 5000 ms → ACK 超时建议 ≥ 8000 ms</p>
+                </div>
+              </template>
+              <span class="help-icon" tabindex="0">?</span>
+            </el-tooltip>
+          </div>
           <el-input-number
             v-model="model.timeoutMs"
             :min="100"
@@ -78,6 +160,35 @@
             controls-position="right"
             style="width: 100%"
           />
+        </div>
+        <div class="field-item latency-field">
+          <div class="field-label-row latency-switch-row">
+            <label>模拟网络延迟</label>
+            <el-switch v-model="model.simulateLatency" />
+          </div>
+          <template v-if="model.simulateLatency">
+            <div class="latency-controls">
+              <div class="latency-control">
+                <span class="latency-control-label">延迟 (ms)</span>
+                <el-input-number
+                  v-model="model.latencyMs"
+                  :min="0"
+                  :max="120000"
+                  :step="100"
+                  controls-position="right"
+                  style="width: 100%"
+                />
+              </div>
+              <div class="latency-control">
+                <span class="latency-control-label">模拟方式</span>
+                <el-select v-model="model.latencyMode" style="width: 100%">
+                  <el-option label="发送前等待" value="beforeSend" />
+                  <el-option label="慢速传输" value="slowTransmit" />
+                </el-select>
+              </div>
+            </div>
+            <p class="field-hint">{{ latencyHint }}</p>
+          </template>
         </div>
         <div v-if="model.sendMode === 'factor'" class="field-item">
           <div class="field-label-row">
@@ -335,6 +446,13 @@ const batchCountHint = computed(() => {
   }
   return `共 ${props.model.count} 条：DataTime 依次递增（${batchStepText.value} / 条），不会相同`
 })
+
+const latencyHint = computed(() => {
+  if (props.model.latencyMode === 'slowTransmit') {
+    return '连接成功后分片慢速写入报文，模拟弱网带宽；高延迟时请适当增大 ACK 超时'
+  }
+  return '每条报文发送前先等待指定毫秒数，模拟高 RTT / 网络排队；高延迟时请适当增大 ACK 超时'
+})
 </script>
 
 <style scoped>
@@ -527,5 +645,38 @@ const batchCountHint = computed(() => {
 .actions .el-button {
   width: 100%;
   margin: 0;
+}
+
+.latency-switch-row {
+  justify-content: space-between;
+}
+
+.latency-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.latency-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.latency-control-label {
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+
+.run-mode-group {
+  width: 100%;
+}
+
+.run-mode-group :deep(.el-radio-button) {
+  flex: 1;
+}
+
+.run-mode-group :deep(.el-radio-button__inner) {
+  width: 100%;
 }
 </style>

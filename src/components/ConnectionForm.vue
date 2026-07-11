@@ -21,11 +21,14 @@
     </div>
 
     <div class="block divider">
-      <div class="block-label">设备认证</div>
+      <div class="block-label">{{ hideMn ? '设备认证' : '设备认证' }}</div>
       <div class="field-list">
-        <div class="field-item">
+        <div v-if="!hideMn" class="field-item">
           <label>MN</label>
           <el-input v-model="model.mn" placeholder="设备 MN" />
+        </div>
+        <div v-else class="field-item">
+          <p class="pw-hint">并发模式下 MN 在右侧列表配置，此处仅填写 PW</p>
         </div>
         <div class="field-item">
           <label>PW</label>
@@ -63,7 +66,8 @@
 defineProps({
   model: { type: Object, required: true },
   testing: { type: Boolean, default: false },
-  testStatus: { type: String, default: '' }
+  testStatus: { type: String, default: '' },
+  hideMn: { type: Boolean, default: false }
 })
 const emit = defineEmits(['test'])
 </script>
@@ -105,6 +109,13 @@ const emit = defineEmits(['test'])
   font-size: 13px;
   color: var(--app-text-secondary);
   font-weight: 500;
+}
+
+.pw-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--field-hint);
+  line-height: 1.5;
 }
 
 .test-block {
