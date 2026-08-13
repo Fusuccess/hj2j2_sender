@@ -134,12 +134,12 @@ const expandIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const hj212Items = [
   {
     id: 'water',
-    label: '废水监测设备模拟',
+    label: '水环境类监测设备模拟',
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
   },
   {
     id: 'gas',
-    label: '废气监测设备模拟',
+    label: '大气环境类监测设备模拟',
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>'
   },
   {
@@ -168,7 +168,7 @@ function openSite() {
 
 <style scoped>
 .side-nav {
-  --sidebar-width: 240px;
+  --sidebar-width: 268px;
   --sidebar-collapsed-width: 64px;
   width: var(--sidebar-width);
   min-width: var(--sidebar-width);

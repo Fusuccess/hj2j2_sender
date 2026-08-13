@@ -119,14 +119,14 @@ const props = defineProps({
 const defaults = {
   water: {
     factors: [...factorData.defaultWater],
-    title: '废水监测设备模拟',
-    desc: '模拟水污染源在线监测设备，上传实时/小时/日数据（ST=32）',
+    title: '水环境类监测设备模拟',
+    desc: '模拟水环境监测设备，上传实时/小时/日数据（ST=32）',
     st: '32'
   },
   gas: {
     factors: [...factorData.defaultGas],
-    title: '废气监测设备模拟',
-    desc: '模拟废气污染源在线监测设备，上传分钟/小时/日数据（ST=31）',
+    title: '大气环境类监测设备模拟',
+    desc: '模拟大气环境监测设备，上传分钟/小时/日数据（ST=31）',
     st: '31'
   }
 }
