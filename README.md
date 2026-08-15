@@ -38,6 +38,12 @@ npm run build:win
 npm run build:linux
 ```
 
+macOS 本地打包默认跳过开发者证书签名（避免连不上 Apple 时间戳服务器导致失败）。需要正式签名 / 公证时：
+
+```bash
+MAC_SIGN=1 npm run build:mac
+```
+
 输出目录：`release/`
 
 | 平台 | 格式 |
@@ -71,10 +77,14 @@ scripts/           因子数据构建脚本
 
 ## 协议说明
 
+依据 **HJ 212—2025**《污染物自动监测监控系统数据传输技术要求》（代替 HJ 212—2017）。自 2026 年 1 月 1 日起实施。
+
 帧格式：`##` + 4 位长度 + body + CRC16 + `\r\n`
 
 - 废水 ST=32，废气 ST=31
 - 废水实时 / 废气分钟：`{code}-Rtd={val},{code}-Flag=N`
 - 小时/日报文：`Min/Avg/Max/Cou(流量类) + Flag`
+
+当前按明文组帧模拟；2025 版新增的数据段加密与密钥管理尚未实现。
 
 参考实现：[EcoFlowDm/scripts/hj212-send.js](../EcoFlowDm/scripts/hj212-send.js)

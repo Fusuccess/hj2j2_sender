@@ -2,6 +2,7 @@
   "name": "hj212-simulator",
   "version": "1.0.0",
   "description": "HJ212 TCP 模拟发送程序",
+  "author": "XingYiHui",
   "main": "electron/main.js",
   "scripts": {
     "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
