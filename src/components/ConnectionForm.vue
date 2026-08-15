@@ -34,6 +34,17 @@
           <label>PW</label>
           <el-input v-model="model.pw" placeholder="123456" show-password />
         </div>
+        <div v-if="!hideSt" class="field-item">
+          <label>ST 系统编码</label>
+          <el-select v-model="model.st" style="width: 100%" placeholder="选择 ST">
+            <el-option
+              v-for="item in stOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </div>
       </div>
     </div>
 
@@ -63,13 +74,20 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue'
+import { getStOptions } from '../data/protocolLabels.js'
+
+const props = defineProps({
   model: { type: Object, required: true },
+  monitor: { type: String, default: 'water' },
   testing: { type: Boolean, default: false },
   testStatus: { type: String, default: '' },
-  hideMn: { type: Boolean, default: false }
+  hideMn: { type: Boolean, default: false },
+  hideSt: { type: Boolean, default: false }
 })
 const emit = defineEmits(['test'])
+
+const stOptions = computed(() => getStOptions(props.monitor))
 </script>
 
 <style scoped>

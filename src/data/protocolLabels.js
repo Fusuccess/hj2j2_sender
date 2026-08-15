@@ -1,7 +1,45 @@
+/** HJ 212—2025 系统编码（ST） */
 export const ST_LABELS = {
-  '31': { type: 'gas', label: '废气', desc: '大气污染源' },
-  '32': { type: 'water', label: '废水', desc: '水污染源' },
+  '21': { type: 'water', label: '地表水', desc: '地表水环境质量监测' },
+  '22': { type: 'gas', label: '环境空气', desc: '环境空气质量监测' },
+  '23': { type: 'noise', label: '声环境', desc: '声环境质量监测' },
+  '24': { type: 'water', label: '地下水', desc: '地下水环境质量监测' },
+  '25': { type: 'soil', label: '土壤', desc: '土壤环境质量监测' },
+  '26': { type: 'water', label: '海水', desc: '海水质量监测' },
+  '27': { type: 'gas', label: 'VOCs', desc: '挥发性有机物监测' },
+  '28': { type: 'lab', label: '自动实验室', desc: '自动化实验室监测' },
+  '31': { type: 'gas', label: '大气源', desc: '大气环境污染源' },
+  '32': { type: 'water', label: '地表水体源', desc: '地表水体环境污染源' },
+  '33': { type: 'water', label: '地下水体源', desc: '地下水体环境污染源' },
+  '34': { type: 'water', label: '海洋源', desc: '海洋环境污染源' },
+  '35': { type: 'soil', label: '土壤源', desc: '土壤环境污染源' },
   '91': { type: 'system', label: '系统交互', desc: '平台应答/交互' }
+}
+
+/** 水环境类监测设备可选 ST */
+export const WATER_ST_OPTIONS = ['21', '24', '26', '32', '33', '34']
+
+/** 大气环境类监测设备可选 ST */
+export const GAS_ST_OPTIONS = ['22', '27', '31']
+
+export const DEFAULT_ST = {
+  water: '32',
+  gas: '31'
+}
+
+export function getStOptions(monitor) {
+  const codes = monitor === 'gas' ? GAS_ST_OPTIONS : WATER_ST_OPTIONS
+  return codes.map(code => {
+    const meta = ST_LABELS[code] || {}
+    return {
+      value: code,
+      label: `${code} ${meta.desc || meta.label || ''}`.trim()
+    }
+  })
+}
+
+export function getDefaultSt(monitor) {
+  return monitor === 'gas' ? DEFAULT_ST.gas : DEFAULT_ST.water
 }
 
 export const CN_LABELS = {

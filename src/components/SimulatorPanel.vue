@@ -6,7 +6,7 @@
         <p class="page-desc">{{ pageDesc }}</p>
       </div>
       <div class="header-tags">
-        <el-tag effect="dark" type="info">ST={{ stCode }}</el-tag>
+        <el-tag effect="dark" type="info">ST={{ form.st }}</el-tag>
         <el-tag effect="plain" type="success">TCP</el-tag>
       </div>
     </header>
@@ -20,9 +20,11 @@
           </div>
           <ConnectionForm
             :model="form"
+            :monitor="monitor"
             :testing="testing"
             :test-status="testStatus"
             :hide-mn="form.sendMode === 'concurrent'"
+            :hide-st="form.sendMode === 'raw'"
             @test="handleTestConnection"
           />
         </div>
@@ -110,6 +112,7 @@ import ConcurrentMnPanel from './ConcurrentMnPanel.vue'
 import RawFramePanel from './RawFramePanel.vue'
 import LogPanel from './LogPanel.vue'
 import factorData from '../data/factors.json'
+import { getDefaultSt } from '../data/protocolLabels.js'
 
 const props = defineProps({
   monitor: { type: String, required: true },
@@ -120,27 +123,27 @@ const defaults = {
   water: {
     factors: [...factorData.defaultWater],
     title: '水环境类监测设备模拟',
-    desc: '模拟水环境监测设备，上传实时/小时/日数据（ST=32）',
-    st: '32'
+    desc: '模拟水环境监测设备，上传实时/小时/日数据，可选择 ST 系统编码',
+    st: getDefaultSt('water')
   },
   gas: {
     factors: [...factorData.defaultGas],
     title: '大气环境类监测设备模拟',
-    desc: '模拟大气环境监测设备，上传分钟/小时/日数据（ST=31）',
-    st: '31'
+    desc: '模拟大气环境监测设备，上传分钟/小时/日数据，可选择 ST 系统编码',
+    st: getDefaultSt('gas')
   }
 }
 
 const meta = computed(() => defaults[props.monitor] || defaults.water)
 const pageTitle = computed(() => meta.value.title)
 const pageDesc = computed(() => meta.value.desc)
-const stCode = computed(() => meta.value.st)
 
 const form = reactive({
   host: '127.0.0.1',
   port: 9014,
   mn: '',
   pw: '123456',
+  st: meta.value.st,
   monitor: props.monitor,
   sendMode: 'factor',
   factorCodeMode: 'standard',
@@ -216,6 +219,7 @@ function buildConfig() {
     port: form.port,
     mn: form.mn,
     pw: form.pw,
+    st: form.st,
     monitor: props.monitor,
     period: form.period,
     count: form.count,
@@ -236,6 +240,7 @@ function buildConcurrentConfig() {
   return {
     ...buildConnectionConfig(),
     pw: form.pw,
+    st: form.st,
     monitor: props.monitor,
     factors: buildFactorsConfig(),
     customValues: { ...customValues },
